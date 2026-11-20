@@ -5,3 +5,8 @@
 .ui-button-google{background:var(--google-background);border-color:var(--google-border);color:var(--google-foreground);font-size:14px;line-height:20px;font-weight:500}
 .ui-button:disabled{opacity:.5;cursor:not-allowed}.ui-button svg{flex-shrink:0}.ui-button:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 .auth-provider-buttons{display:grid;gap:12px;margin-top:16px}.auth-provider-buttons .ui-button{width:100%;height:46px}.auth-recovery{max-width:520px;margin:60px auto;padding:0 24px}.auth-recovery form{display:grid;gap:20px}.auth-recovery input{width:100%;padding:12px;border:1px solid var(--border);border-radius:5px;background:var(--card);color:var(--foreground)}
+
+.ui-button-ghost{background:transparent;border-color:transparent}.ui-button-destructive{background:var(--destructive);color:var(--destructive-foreground)}.ui-button-icon{width:40px;height:40px;padding:0}.ui-button-sm{min-height:32px;padding:6px 12px}.ui-button-lg{min-height:48px}.ui-button-link{color:var(--primary);text-decoration:underline}
+.site-shell .hero{min-height:min(91svh,1080px)}
+.site-shell .hero-content{padding-top:120px;padding-bottom:64px}
+@media(max-width:560px){.site-shell .hero{min-height:calc(100svh - 68px)}.site-shell .hero-content{padding-top:116px;padding-bottom:40px}}
