@@ -6,3 +6,4 @@
 [data-theme]:not([data-theme="barber"]){font-family:var(--theme-body)}
 [data-theme]:not([data-theme="barber"]) :is(h1,h2,h3,.brand-word){font-family:var(--theme-heading)!important}
 [data-theme="estetica"] .hero-shade,[data-theme="saude"] .hero-shade{background:linear-gradient(90deg,oklch(0.98 0.01 40/.92) 0%,oklch(0.98 0.01 40/.6) 45%,transparent 80%)}
+:is([data-theme="estetica"],[data-theme="saude"]) :is(.button:not(.secondary):not(.outline),.pill){color:oklch(0.99 0 0)}
