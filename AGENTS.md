@@ -34,3 +34,5 @@ use the editor.
 - Internal imported controls call validated TanStack server functions; ordinary data operations use the authenticated RLS client, and transactional privileged writes verify the caller before loading the server client.
 - Keep salon identities and access roles in Cloud; source identity exports require a verified server-side mapping before record ownership is linked.
 - Keep downloaded media in asset pointers; uploaded receipts and product pictures use private Cloud buckets because public buckets are disallowed by workspace policy.
+- Notification delivery stays in a server-only helper using fetch and Web Crypto; signed callbacks and scheduler routes verify their caller before privileged access.
+- Manage one-off closures in Gestão → Agenda and recurring opening hours in Configurações; these controls update live availability without changing booking logic.

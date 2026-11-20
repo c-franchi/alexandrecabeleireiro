@@ -104,6 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: favicon.url, type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -142,6 +143,7 @@ function SiteLayout() {
   const router = useRouter();
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
+    document.documentElement.dataset['salonReady'] = 'true';
     const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
       if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT' && event !== 'USER_UPDATED') return;
       if (event === 'SIGNED_OUT') queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'salon-site' });

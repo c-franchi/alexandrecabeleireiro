@@ -3,15 +3,15 @@
     "capability": "code",
     "source": "Next.js/vinext + React",
     "outcome": "Port to TanStack Start",
-    "status": "in_progress",
-    "next_action": "Port original screens and interactions"
+    "status": "implemented",
+    "next_action": "Imported screens and interactions adapted; deeper production parity remains unverified"
   },
   {
     "capability": "schema",
     "source": "Cloudflare D1 / 24 application tables",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Recreate schema in Lovable Cloud"
+    "status": "verified",
+    "next_action": "Cloud schema and booking/service/settings writes verified"
   },
   {
     "capability": "records",
@@ -31,8 +31,8 @@
     "capability": "authorization",
     "source": "Source administrator allowlist",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Use protected Cloud roles"
+    "status": "verified",
+    "next_action": "Protected roles and customer/admin boundary verified; original account mapping awaits export"
   },
   {
     "capability": "uploaded file bytes",
@@ -46,28 +46,28 @@
     "source": "Resend; Web Push VAPID; manual Pix",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Configure original Resend and VAPID secrets securely"
+    "next_action": "Secrets stored; supply verified sender/recipient and verify live email/push delivery after publishing"
   },
   {
     "capability": "public endpoints",
     "source": "Source API routes and Resend webhook",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Recreate supported request contracts; verify webhook"
+    "status": "implemented",
+    "next_action": "Webhook signature and job bearer rejection verified; update external callers at cutover"
   },
   {
     "capability": "callbacks",
     "source": "Source auth callbacks",
     "outcome": "replace",
-    "status": "in_progress",
-    "next_action": "Use Cloud auth callbacks"
+    "status": "implemented",
+    "next_action": "Cloud auth configured; original-user first-login verification awaits exports"
   },
   {
     "capability": "schedules",
     "source": "Reminder job",
     "outcome": "preserve",
     "status": "pending",
-    "next_action": "Confirm source schedule and enable after provider setup"
+    "next_action": "Reminder endpoint implemented; configure scheduler after published URL and email settings are available"
   },
   {
     "capability": "cutover",
@@ -80,7 +80,21 @@
     "capability": "verification",
     "source": "Desktop/mobile and signed-in flows",
     "outcome": "verify",
-    "status": "in_progress",
-    "next_action": "Check migrated pages and data flow"
+    "status": "pending",
+    "next_action": "Tests and booking create/read verified; original-user/provider flows await exports and deployment"
+  },
+  {
+    "capability": "webhooks",
+    "source": "Resend delivery webhook",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "Unsigned requests rejected; register published callback and confirm signed delivery event"
+  },
+  {
+    "capability": "secrets",
+    "source": "Resend/VAPID/reminder job",
+    "outcome": "preserve",
+    "status": "configured",
+    "next_action": "Values securely stored; live provider delivery not yet verified"
   }
 ]
