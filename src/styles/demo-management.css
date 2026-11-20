@@ -83,9 +83,10 @@
 .demo-order-select { width:185px; }
 @media(max-width:1100px) { .demo-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .demo-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:900px) {
+  .demo-management .admin-sidebar { visibility:hidden; transition:none; transform:translateX(-102%); }
   .demo-management .admin-mobile-bar { top:var(--demo-notice-height); background:var(--demo-surface); color:var(--demo-text); border-color:var(--demo-line); gap:12px; }
   .demo-management .admin-mobile-bar button { color:var(--demo-text); }
-  .demo-management .admin-sidebar.is-open { top:calc(var(--demo-notice-height) + 72px); height:calc(100dvh - var(--demo-notice-height) - 72px); }
+  .demo-management .admin-sidebar.is-open { visibility:visible; transform:translateX(0); top:calc(var(--demo-notice-height) + 72px); height:calc(100dvh - var(--demo-notice-height) - 72px); }
 }
 @media(max-width:560px) {
   .demo-management .admin-heading { gap:10px; }
