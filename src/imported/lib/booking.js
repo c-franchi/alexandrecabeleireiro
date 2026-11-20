@@ -22,6 +22,7 @@ export function parseBlocks(value, duration) {
         return null;
     }
 }
+/** @param {string} time @param {number} duration @param {{start_min:number,duration_min:number,blocked:boolean}[] | null} blocks */
 export function occupiedSlotsFor(time, duration, blocks = null) {
     if (!blocks)
         return slotsFor(time, duration);
@@ -90,6 +91,7 @@ export function slotsFor(time, duration) {
         return `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
     });
 }
+/** @param {string} date @param {number} duration @param {Record<string,[string,string]|null>} schedule @param {Set<string>} occupied @param {{minHours:number,maxDays:number,cancelHours:number}} rules @param {{start_min:number,duration_min:number,blocked:boolean}[] | null} blocks @param {{enabled:boolean,start:string,end:string}} closedInterval */
 export function availableTimes(date, duration, schedule, occupied, rules = defaultBookingRules, blocks = null, closedInterval = defaultClosedInterval) {
     if (!validDate(date) || date < dayInSalon() || duration <= 0)
         return [];
