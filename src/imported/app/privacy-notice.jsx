@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 'use client';
 import { useEffect, useState } from 'react';
 import Link from '@/imported/link';
-const KEY = 'eric-privacy-notice-v1';
+const KEY = 'agendaai-privacy-notice-v1';
 export default function PrivacyNotice() {
     const [visible, setVisible] = useState(false);
     useEffect(() => { try {
@@ -17,7 +17,7 @@ export default function PrivacyNotice() {
         }
         catch { }
         setVisible(false);
-        window.dispatchEvent(new Event('eric-privacy-acknowledged'));
+        window.dispatchEvent(new Event('agendaai-privacy-acknowledged'));
     }
     if (!visible)
         return null;

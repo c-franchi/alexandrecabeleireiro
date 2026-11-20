@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Agendar hor\u00e1rio",
+      "name": "Agendar horário",
       "url": "/agendar",
       "icons": [
         {
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "name": "Meus hor\u00e1rios",
+      "name": "Meus horários",
       "url": "/cliente",
       "icons": [
         {
@@ -39,7 +39,7 @@
       ]
     }
   ],
-  "name": "Eric Zambonini \u2014 Agendamento",
-  "short_name": "Eric Zambonini",
-  "description": "Beleza masculina e feminina"
+  "name": "Studio Exemplo — Agendamento",
+  "short_name": "Studio Exemplo",
+  "description": "Agendamento online"
 }
