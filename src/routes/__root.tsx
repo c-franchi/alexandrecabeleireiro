@@ -167,6 +167,12 @@ function SiteLayout() {
   const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
   const [demoTheme, setDemoTheme] = useState<string | null>(Route.useLoaderData().demoTheme);
   useEffect(() => { setDemoTheme(readDemoTheme()); }, []);
+  useEffect(() => {
+    if (!demoTheme || themeFromHost(window.location.hostname) === demoTheme) return;
+    const onClick = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null; if (!a || a.origin !== window.location.origin || a.target === '_blank' || new URL(a.href).searchParams.has('tema')) return; const url = new URL(a.href); url.searchParams.set('tema', demoTheme); a.href = url.toString(); };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [demoTheme]);
   const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
