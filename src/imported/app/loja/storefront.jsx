@@ -8,20 +8,20 @@ import { ArrowLeft, ArrowRight, Copy, MapPin, ShoppingBag } from 'lucide-react';
 import Link from '@/imported/link';
 const money = (cents) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export default function Storefront({ products, signedIn, initialName = '', initialEmail = '' }) {
-    const { brand } = useSite();
+    const { brand, demoTheme } = useSite();
     const [catalog, setCatalog] = useState(products), [cart, setCart] = useState({}), [orders, setOrders] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [photoIndex, setPhotoIndex] = useState({});
     const [name, setName] = useState(initialName), [email, setEmail] = useState(initialEmail), [phone, setPhone] = useState(''), [paymentMethod, setPaymentMethod] = useState('PIX'), [pix, setPix] = useState(null), [qr, setQr] = useState(''), [acceptedLegal, setAcceptedLegal] = useState(false);
     const requestId = useRef(null), sending = useRef(false);
     const cartItems = useMemo(() => catalog.filter(product => cart[product.id] > 0), [cart, catalog]);
     const total = cartItems.reduce((sum, product) => sum + product.price_cents * cart[product.id], 0);
-    const loadOrders = useCallback(async () => { if (!signedIn)
+    const loadOrders = useCallback(async () => { if (!signedIn || demoTheme)
         return; try {
         const response = await fetch('/api/cliente/orders', { cache: 'no-store' });
         const data = await response.json();
         if (response.ok && Array.isArray(data))
             setOrders(data);
     }
-    catch { } }, [signedIn]);
+    catch { } }, [signedIn, demoTheme]);
     useEffect(() => { const timer = window.setTimeout(() => void loadOrders(), 0); return () => clearTimeout(timer); }, [loadOrders]);
     useEffect(() => { if (!pix?.pix_code)
         return; let active = true; void QRCode.toDataURL(pix.pix_code, { width: 240, margin: 2, color: { dark: '#21180d', light: '#ffffff' } }).then(value => { if (active)
@@ -37,6 +37,11 @@ export default function Storefront({ products, signedIn, initialName = '', initi
             return;
         if (!cartItems.length) {
             setMessage('Adicione pelo menos um produto à sacola.');
+            return;
+        }
+        if (demoTheme) {
+            setCart({});
+            setMessage('Demonstração: pedido fictício, nada foi registrado.');
             return;
         }
         sending.current = true;
