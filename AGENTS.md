@@ -36,3 +36,4 @@ use the editor.
 - Keep downloaded media in asset pointers; uploaded receipts and product pictures use private Cloud buckets because public buckets are disallowed by workspace policy.
 - Notification delivery stays in a server-only helper using fetch and Web Crypto; signed callbacks and scheduler routes verify their caller before privileged access.
 - Manage one-off closures in Gestão → Agenda and recurring opening hours in Configurações; these controls update live availability without changing booking logic.
+- Business identity (name, contacts, address, hours, images) comes from `src/imported/config/brand.json` merged with the `installation_brand` setting, so each new client is configured in one place without code changes.
