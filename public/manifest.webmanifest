@@ -1,0 +1,45 @@
+{
+  "id": "/agendar",
+  "start_url": "/agendar?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#171411",
+  "theme_color": "#171411",
+  "icons": [
+    {
+      "src": "/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/__l5e/assets-v1/b260f810-57e1-4398-aa51-479c492483dd/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Agendar hor\u00e1rio",
+      "url": "/agendar",
+      "icons": [
+        {
+          "src": "/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Meus hor\u00e1rios",
+      "url": "/cliente",
+      "icons": [
+        {
+          "src": "/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "name": "Eric Zambonini \u2014 Agendamento",
+  "short_name": "Eric Zambonini",
+  "description": "Beleza masculina e feminina"
+}

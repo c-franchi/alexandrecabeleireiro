@@ -10,3 +10,6 @@
 .site-shell .hero{min-height:min(91svh,1080px)}
 .site-shell .hero-content{padding-top:120px;padding-bottom:64px}
 @media(max-width:560px){.site-shell .hero{min-height:calc(100svh - 68px)}.site-shell .hero-content{padding-top:116px;padding-bottom:40px}}
+
+@media(max-width:900px){.admin-sidebar.is-open{transform:translateX(0);top:72px;height:calc(100dvh - 72px);width:min(330px,90vw);overflow:auto}}
+.client-welcome h1{overflow-wrap:anywhere}

@@ -42,7 +42,7 @@ export default function PushToggle({ owner = false }) {
                 throw Error('Este navegador não oferece notificações push.');
             const response = await fetch('/api/push');
             if (!response.ok)
-                throw Error('Entre na conta para ativar.');
+                throw Error('Não foi possível consultar notificações. Entre na conta e tente novamente.');
             const { publicKey } = await response.json();
             if (!publicKey)
                 throw Error('Push ainda não configurado.');
@@ -52,7 +52,8 @@ export default function PushToggle({ owner = false }) {
             const consent = await fetch('/api/privacy-consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'push_opt_in', privacyVersion: '2026-09-26' }) });
             if (!consent.ok)
                 throw Error('Não foi possível registrar sua autorização. Tente novamente.');
-            const worker = await navigator.serviceWorker.ready;
+            if(window.self!==window.top||window.location.hostname.includes('id-preview--')||window.location.hostname==='localhost')throw Error('Ative as notificações no site publicado.');
+            const worker = await navigator.serviceWorker.register('/salon-push.js');
             const binary = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
             const subscription = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: binary });
             const saved = await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(subscription) });
