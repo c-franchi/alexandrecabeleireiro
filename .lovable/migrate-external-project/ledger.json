@@ -1,0 +1,86 @@
+[
+  {
+    "capability": "code",
+    "source": "Next.js/vinext + React",
+    "outcome": "Port to TanStack Start",
+    "status": "in_progress",
+    "next_action": "Port original screens and interactions"
+  },
+  {
+    "capability": "schema",
+    "source": "Cloudflare D1 / 24 application tables",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Recreate schema in Lovable Cloud"
+  },
+  {
+    "capability": "records",
+    "source": "No record exports bundled",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Upload D1 application table exports as JSON/CSV"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Source email/password and Google accounts",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Upload original user IDs and emails; verify first-login recovery"
+  },
+  {
+    "capability": "authorization",
+    "source": "Source administrator allowlist",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Use protected Cloud roles"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Source R2 uploads, not bundled",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Upload storage object export"
+  },
+  {
+    "capability": "external providers",
+    "source": "Resend; Web Push VAPID; manual Pix",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Configure original Resend and VAPID secrets securely"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "Source API routes and Resend webhook",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Recreate supported request contracts; verify webhook"
+  },
+  {
+    "capability": "callbacks",
+    "source": "Source auth callbacks",
+    "outcome": "replace",
+    "status": "in_progress",
+    "next_action": "Use Cloud auth callbacks"
+  },
+  {
+    "capability": "schedules",
+    "source": "Reminder job",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Confirm source schedule and enable after provider setup"
+  },
+  {
+    "capability": "cutover",
+    "source": "ericzambonini.com.br",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Publish, connect domain and update external webhook URLs"
+  },
+  {
+    "capability": "verification",
+    "source": "Desktop/mobile and signed-in flows",
+    "outcome": "verify",
+    "status": "in_progress",
+    "next_action": "Check migrated pages and data flow"
+  }
+]

@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Preserve imported presentation under `src/imported` as JavaScript with its source stylesheet; TanStack content routes own loading and metadata, because the original app used a different routing framework.
+- Internal imported controls call validated TanStack server functions; ordinary data operations use the authenticated RLS client, and transactional privileged writes verify the caller before loading the server client.
+- Keep salon identities and access roles in Cloud; source identity exports require a verified server-side mapping before record ownership is linked.
+- Keep downloaded media in asset pointers; uploaded receipts and product pictures use private Cloud buckets because public buckets are disallowed by workspace policy.

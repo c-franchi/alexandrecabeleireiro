@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useSuspenseQuery } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
@@ -12,6 +12,14 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { siteQuery } from '@/lib/salon-queries';
+import { supabase } from '@/integrations/supabase/client';
+import { SiteProvider } from '@/imported/app/site-context';
+import { plans } from '@/imported/lib/plans';
+import PrivacyNotice from '@/imported/app/privacy-notice';
+import WhatsAppFloat from '@/imported/app/whatsapp-float';
+import { Button } from '@/components/ui/button';
+import favicon from '@/assets/imported/favicon.png.asset.json';
 
 function NotFoundComponent() {
   return (
@@ -52,7 +60,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
@@ -60,7 +68,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
+          </Button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -74,6 +82,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -81,21 +90,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Eric Zambonini | Agendamentos" },
+      { name: "description", content: "Beleza masculina e feminina — serviços, agenda e loja Eric Zambonini." },
+      { name: "author", content: "Eric Zambonini" },
+      { property: "og:title", content: "Eric Zambonini | Agendamentos" },
+      { property: "og:description", content: "Beleza masculina e feminina — serviços, agenda e loja Eric Zambonini." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: favicon.url, type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -106,11 +114,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body id="top">
         {children}
         <Scripts />
       </body>
@@ -124,7 +132,24 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <SiteLayout />
     </QueryClientProvider>
   );
+}
+
+function SiteLayout() {
+  const { data } = useSuspenseQuery(siteQuery);
+  const router = useRouter();
+  const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== 'SIGNED_IN' && event !== 'SIGNED_OUT' && event !== 'USER_UPDATED') return;
+      if (event === 'SIGNED_OUT') queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'salon-site' });
+      else void queryClient.invalidateQueries();
+      void router.invalidate();
+    });
+    return () => subscription.subscription.unsubscribe();
+  }, [queryClient, router]);
+  const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
+  return <SiteProvider brand={data.brand} modules={plan.modules}><Outlet /><WhatsAppFloat /><PrivacyNotice /></SiteProvider>;
 }

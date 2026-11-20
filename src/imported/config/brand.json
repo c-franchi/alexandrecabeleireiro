@@ -1,0 +1,40 @@
+{
+  "name": "Eric Zambonini",
+  "tagline": "Beleza masculina e feminina",
+  "bio": "Eric Zambonini reúne mais de 25 anos de atuação em serviços masculinos e femininos, unindo técnica e atenção aos detalhes.",
+  "yearsExperience": 25,
+  "logo": "/__l5e/assets-v1/6d651743-ec78-4b96-9012-8ab382209a4b/eric-zambonini-horizontal-v2.png",
+  "heroLogo": "/__l5e/assets-v1/24e0ab4f-2c39-497e-b30e-0dca5cc7b201/eric-zambonini-logo.png",
+  "heroImage": "/__l5e/assets-v1/9780772b-94c9-4877-a50d-9b205dcada8e/hero-eric.webp",
+  "whatsapp": "5516997762019",
+  "instagram": "https://www.instagram.com/zamboninieric/",
+  "facebook": "https://www.facebook.com/search/top?q=Eric%20Zambonini",
+  "reviewUrl": "https://g.page/r/CWECIhz8246XECE/review",
+  "siteUrl": "https://ericzambonini.com.br",
+  "examples": [
+    {
+      "image": "/__l5e/assets-v1/58475978-4723-49b9-bf0a-3dfac92264eb/corte2.webp",
+      "title": "Corte masculino clássico"
+    },
+    {
+      "image": "/__l5e/assets-v1/6352feef-5747-44cb-88de-73260156a1ee/corte3.webp",
+      "title": "Corte texturizado"
+    },
+    {
+      "image": "/__l5e/assets-v1/081cb7bb-bed1-45c0-a36e-bc005001b91a/corte4.webp",
+      "title": "Alisamento e finalização"
+    },
+    {
+      "image": "/__l5e/assets-v1/5c935362-cba7-4f7d-ad72-91541f20144a/corte5.webp",
+      "title": "Design de sobrancelhas"
+    },
+    {
+      "image": "/__l5e/assets-v1/2f49a9cb-6bc3-4b8d-8c69-c9eed8d9eef0/corte6.webp",
+      "title": "Degradê moderno"
+    },
+    {
+      "image": "/__l5e/assets-v1/d5aa5f7e-4c62-457b-bbeb-25c8a2e5c6f3/corte7.webp",
+      "title": "Corte social"
+    }
+  ]
+}
