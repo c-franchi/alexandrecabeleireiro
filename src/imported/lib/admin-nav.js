@@ -1,4 +1,5 @@
 export const adminItems = [
+    { slug: 'inicio', label: 'Configuração inicial' },
     { slug: 'agendar', label: 'Agendar cliente' },
     { slug: 'dashboard', label: 'Dashboard' },
     { slug: 'agenda', label: 'Agenda' },
@@ -8,7 +9,7 @@ export const adminItems = [
     { slug: 'financeiro', label: 'Financeiro' },
     { slug: 'configuracoes', label: 'Configurações' },
     { slug: 'perfil', label: 'Meu perfil' },
-    { slug: 'usuarios', label: 'Administradores' },
+    { slug: 'usuarios', label: 'Equipe e administradores' },
     { slug: 'loja', label: 'Loja e produtos' },
     { slug: 'estoque', label: 'Estoque' },
     { slug: 'insumos', label: 'Insumos e serviços' },

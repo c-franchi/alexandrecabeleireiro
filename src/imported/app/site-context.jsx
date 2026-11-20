@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext } from 'react';
 import { defaultBrand } from '@/imported/lib/brand';
-const Context = createContext({ brand: defaultBrand, modules: ['agenda', 'chat', 'portfolio'] });
-export function SiteProvider({ brand, modules, children }) { return <Context.Provider value={{ brand, modules }}>{children}</Context.Provider>; }
+const Context = createContext({ brand: defaultBrand, modules: ['agenda', 'chat', 'portfolio'], plan: 'premium' });
+export function SiteProvider({ brand, modules, plan = 'premium', children }) { return <Context.Provider value={{ brand, modules, plan }}>{children}</Context.Provider>; }
 export const useSite = () => useContext(Context);
 export default function BrandLogo({ hero = false }) { const { brand } = useSite(); const src = hero ? brand.heroLogo : brand.logo; return src ? <img src={src} alt={`${brand.name} — ${brand.tagline}`} width={hero ? 1714 : 1420} height={hero ? 918 : 180}/> : <span className="brand-word">{brand.name}<small>{brand.tagline}</small></span>; }

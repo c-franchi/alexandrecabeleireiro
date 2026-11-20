@@ -1,6 +1,7 @@
-import { CalendarPlus2, LayoutDashboard, CalendarDays, MessageCircle, Scissors, Images, Wallet, Settings, UserRound, UsersRound, ShoppingBag, Package, BadgeCheck, Palette } from 'lucide-react';
+import { CalendarPlus2, LayoutDashboard, CalendarDays, MessageCircle, Scissors, Images, Wallet, Settings, UserRound, UsersRound, ShoppingBag, Package, BadgeCheck, Palette, Rocket } from 'lucide-react';
 // Key by section rather than menu position. Type checking requires every section.
 export const adminIcons = {
+    inicio: Rocket,
     agendar: CalendarPlus2,
     dashboard: LayoutDashboard,
     agenda: CalendarDays,

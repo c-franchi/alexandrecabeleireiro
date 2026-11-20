@@ -5,7 +5,7 @@
   "yearsExperience": 10,
   "logo": "",
   "heroLogo": "",
-  "heroImage": "/__l5e/assets-v1/d5d565e7-539b-4fd4-b353-9a110da445bb/hero-studio.jpg",
+  "heroImage": "",
   "whatsapp": "5511999999999",
   "address": "Rua Exemplo, 123 — Centro, São Paulo - SP",
   "hours": "Seg a sex 9h–18h · Sáb 9h–13h",
@@ -14,8 +14,18 @@
   "reviewUrl": "",
   "siteUrl": "https://exemplo.com.br",
   "examples": [
-    { "image": "/__l5e/assets-v1/f2691ed5-130b-451e-933f-79990de5f4b9/example-workstation.jpg", "title": "Estação de atendimento" },
-    { "image": "/__l5e/assets-v1/3ff12868-b42c-4670-a4a2-d9e1978575e1/example-reception.jpg", "title": "Ambiente acolhedor" },
-    { "image": "/__l5e/assets-v1/23cbc941-b190-4458-a575-bfd086e3f7dd/example-products.jpg", "title": "Produtos selecionados" }
-  ]
+    {
+      "image": "/__l5e/assets-v1/f2691ed5-130b-451e-933f-79990de5f4b9/example-workstation.jpg",
+      "title": "Estação de atendimento"
+    },
+    {
+      "image": "/__l5e/assets-v1/3ff12868-b42c-4670-a4a2-d9e1978575e1/example-reception.jpg",
+      "title": "Ambiente acolhedor"
+    },
+    {
+      "image": "/__l5e/assets-v1/23cbc941-b190-4458-a575-bfd086e3f7dd/example-products.jpg",
+      "title": "Produtos selecionados"
+    }
+  ],
+  "theme": "barber"
 }

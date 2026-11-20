@@ -13,3 +13,12 @@
 
 @media(max-width:900px){.admin-sidebar.is-open{transform:translateX(0);top:72px;min-height:0;height:calc(100dvh - 72px);width:min(330px,90vw);overflow:auto}}
 .client-welcome h1{overflow-wrap:anywhere}
+.theme-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:12px 0 16px}
+.theme-option{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;border:1px solid var(--source-color-26);border-radius:12px;background:transparent;color:inherit;text-align:left;cursor:pointer}
+.theme-option.is-selected{border-color:var(--source-color-4);box-shadow:0 0 0 2px var(--source-color-4)}
+.theme-swatch{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background-size:cover;background-position:center;min-height:0}
+.theme-option small{opacity:.75}
+.admin-sidebar nav a.is-locked{opacity:.6}.admin-sidebar nav a .nav-lock{margin-left:auto}
+.locked-section{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 20px}
+.sample-services{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
+.setup-panel{display:grid;gap:18px}

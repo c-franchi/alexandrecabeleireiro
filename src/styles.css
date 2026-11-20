@@ -10,6 +10,7 @@
 @import "tw-animate-css";
 @import "./styles/site.css";
 @import "./styles/controls.css";
+@import "./styles/themes.css";
 
 @custom-variant dark (&:is(.dark *));
 
