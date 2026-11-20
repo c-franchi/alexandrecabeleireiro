@@ -16,6 +16,7 @@ import { siteQuery } from '@/lib/salon-queries';
 import { supabase } from '@/integrations/supabase/client';
 import { SiteProvider } from '@/imported/app/site-context';
 import { plans } from '@/imported/lib/plans';
+import { themeFor } from '@/imported/lib/themes';
 import PrivacyNotice from '@/imported/app/privacy-notice';
 import WhatsAppFloat from '@/imported/app/whatsapp-float';
 import { Button } from '@/components/ui/button';
@@ -105,6 +106,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: favicon.url, type: "image/png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -153,5 +157,7 @@ function SiteLayout() {
     return () => subscription.subscription.unsubscribe();
   }, [queryClient, router]);
   const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
-  return <SiteProvider brand={data.brand} modules={plan.modules}><Outlet /><WhatsAppFloat /><PrivacyNotice /></SiteProvider>;
+  const theme = themeFor(data.brand);
+  useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
+  return <SiteProvider brand={data.brand} modules={plan.modules} plan={data.plan}><div data-theme={theme}><Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
