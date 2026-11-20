@@ -13,9 +13,9 @@ import ClientChat from '@/imported/app/cliente/chat';
 import Profile from '@/imported/app/cliente/profile';
 import PushToggle from '@/imported/app/push-toggle';
 const googleClientId = () => 'managed';
-export default function ClientPage() {
-    const { modules, demoTheme } = useSite();
-    if (demoTheme) return <DemoClient />;
+export default function ClientPage() { const { demoTheme } = useSite(); return demoTheme ? <DemoClient /> : <RealClient />; }
+function RealClient() {
+    const { modules } = useSite();
     const license = { plan: modules.includes('insumos') ? 'premium' : 'agenda' };
     const session = useQuery({ queryKey: ['salon-user'], queryFn: async () => { const { data } = await supabase.auth.getUser(); return data.user; } });
     const call = useServerFn(protectedRequest);
