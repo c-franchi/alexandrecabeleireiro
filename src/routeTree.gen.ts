@@ -18,6 +18,7 @@ import { Route as LojaRouteImport } from './routes/loja'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as TermosDeServicoRouteImport } from './routes/termos-de-servico'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as ApiPublicManifestRouteImport } from './routes/api/public/manifest'
 import { Route as ApiPublicJobsRemindersRouteImport } from './routes/api/public/jobs.reminders'
 import { Route as ApiPublicWebhooksResendRouteImport } from './routes/api/public/webhooks.resend'
 
@@ -66,6 +67,11 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
   path: '/$section',
   getParentRoute: () => AdminRoute,
 } as any)
+const ApiPublicManifestRoute = ApiPublicManifestRouteImport.update({
+  id: '/api/public/manifest',
+  path: '/api/public/manifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicJobsRemindersRoute = ApiPublicJobsRemindersRouteImport.update({
   id: '/api/public/jobs/reminders',
   path: '/api/public/jobs/reminders',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/api/public/manifest': typeof ApiPublicManifestRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
   '/api/public/webhooks/resend': typeof ApiPublicWebhooksResendRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/api/public/manifest': typeof ApiPublicManifestRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
   '/api/public/webhooks/resend': typeof ApiPublicWebhooksResendRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/api/public/manifest': typeof ApiPublicManifestRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
   '/api/public/webhooks/resend': typeof ApiPublicWebhooksResendRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/admin/$section'
+    | '/api/public/manifest'
     | '/api/public/jobs/reminders'
     | '/api/public/webhooks/resend'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/admin/$section'
+    | '/api/public/manifest'
     | '/api/public/jobs/reminders'
     | '/api/public/webhooks/resend'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/admin/$section'
+    | '/api/public/manifest'
     | '/api/public/jobs/reminders'
     | '/api/public/webhooks/resend'
   fileRoutesById: FileRoutesById
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   LojaRoute: typeof LojaRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   TermosDeServicoRoute: typeof TermosDeServicoRoute
+  ApiPublicManifestRoute: typeof ApiPublicManifestRoute
   ApiPublicJobsRemindersRoute: typeof ApiPublicJobsRemindersRoute
   ApiPublicWebhooksResendRoute: typeof ApiPublicWebhooksResendRoute
 }
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSectionRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/api/public/manifest': {
+      id: '/api/public/manifest'
+      path: '/api/public/manifest'
+      fullPath: '/api/public/manifest'
+      preLoaderRoute: typeof ApiPublicManifestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/jobs/reminders': {
       id: '/api/public/jobs/reminders'
       path: '/api/public/jobs/reminders'
@@ -273,6 +293,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaRoute: LojaRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   TermosDeServicoRoute: TermosDeServicoRoute,
+  ApiPublicManifestRoute: ApiPublicManifestRoute,
   ApiPublicJobsRemindersRoute: ApiPublicJobsRemindersRoute,
   ApiPublicWebhooksResendRoute: ApiPublicWebhooksResendRoute,
 }

@@ -25,6 +25,9 @@ import PrivacyNotice from '@/imported/app/privacy-notice';
 import WhatsAppFloat from '@/imported/app/whatsapp-float';
 import { Button } from '@/components/ui/button';
 import favicon from '@/assets/imported/favicon.png.asset.json';
+import { pwaIdentity } from '@/imported/lib/pwa-identity';
+import { demoNames } from '@/imported/lib/demo-admin';
+import { DemoAdminProvider } from '@/imported/app/admin/demo-state';
 
 function NotFoundComponent() {
   return (
@@ -89,10 +92,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async ({ context, location }) => {
     const demoTheme = demoThemeFromSearch(location.searchStr) ?? requestHostTheme();
-    await context.queryClient.ensureQueryData(siteQuery);
-    return { demoTheme };
+    const site = await context.queryClient.ensureQueryData(siteQuery);
+    return { demoTheme, installBrand: site.brand };
   },
-  head: () => ({
+  head: ({ loaderData }) => {
+    const identity = pwaIdentity(loaderData?.installBrand || { name: 'Studio Exemplo', theme: 'barber' }, loaderData?.demoTheme);
+    return ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -106,19 +111,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "Agendamento online, área do cliente e loja do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: 'theme-color', content: identity.color },
+      { name: 'apple-mobile-web-app-title', content: identity.name },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: favicon.url, type: "image/png" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "icon", href: loaderData?.demoTheme ? identity.icon : favicon.url },
+      { rel: 'apple-touch-icon', href: identity.icon },
+      { rel: "manifest", href: identity.manifest },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@500;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&family=DM+Sans:wght@400;500;700&display=swap" },
     ],
-  }),
+  }); },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -173,10 +181,19 @@ function SiteLayout() {
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
   }, [demoTheme]);
-  const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
+  const brand = demoTheme ? { ...data.brand, name: demoNames[demoTheme], theme: demoTheme, logo: pwaIdentity(data.brand, demoTheme).icon, heroLogo: '', heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
-  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}<Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
+  useEffect(() => {
+    const identity = pwaIdentity(data.brand, demoTheme);
+    document.querySelector('link[rel="manifest"]')?.setAttribute('href', identity.manifest);
+    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', identity.icon);
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', demoTheme ? identity.icon : data.brand.logo || favicon.url);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
+    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
+  }, [data.brand, demoTheme]);
+  const pages = <Outlet />;
+  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
 
 function DemoBanner() {
