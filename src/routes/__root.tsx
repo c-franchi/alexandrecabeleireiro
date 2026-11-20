@@ -150,5 +150,6 @@ function SiteLayout() {
     });
     return () => subscription.subscription.unsubscribe();
   }, [queryClient, router]);
-  return <SiteProvider brand={data.brand} modules={plans[data.plan]?.modules || plans.premium.modules}><Outlet /><WhatsAppFloat /><PrivacyNotice /></SiteProvider>;
+  const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
+  return <SiteProvider brand={data.brand} modules={plan.modules}><Outlet /><WhatsAppFloat /><PrivacyNotice /></SiteProvider>;
 }
