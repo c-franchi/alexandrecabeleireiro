@@ -1,7 +1,8 @@
 import { isTheme, themes } from './themes';
+import demoImages from '../config/demo-service-images.json';
 const HOSTS = { barber: 'barber', barbearia: 'barber', estetica: 'estetica', pet: 'petshop', petshop: 'petshop', saude: 'saude', pilates: 'saude', geral: 'geral' };
 export function themeFromHost(host) { const sub = String(host || '').toLowerCase().split('.')[0]; return HOSTS[sub] || null; }
-export const demoServices = (theme) => (themes[theme]?.samples || []).map((s, i) => ({ ...s, id: `demo-${i}`, active: true, allow_in_person_payment: true }));
+export const demoServices = (theme) => (themes[theme]?.samples || []).map((s, i) => ({ ...s, id: `demo-${i}`, image: demoImages[`${theme}-${i}`] || '', active: true, allow_in_person_payment: true }));
 const KEY = 'agendaai-demo-theme';
 // Reads ?tema= (or the session copy) so prospects can preview a theme without saving anything.
 export function readDemoTheme() {
