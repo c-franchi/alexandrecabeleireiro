@@ -14,7 +14,7 @@ import { demoServices } from '@/imported/lib/demo-theme';
 export default function Home() {
     const { data } = useSuspenseQuery(siteQuery);
     const { brand, demoTheme } = useSite();
-    const works = brand.examples, services = demoTheme ? demoServices(demoTheme) : data.services, products = data.products, portfolio = data.portfolio, profile = brand, hasStore = canUse(data.plan, 'loja');
+    const works = demoTheme ? demoServices(demoTheme).slice(0, 3).map(s => ({ image: s.image, title: s.name })) : brand.examples, services = demoTheme ? demoServices(demoTheme) : data.services, products = data.products, portfolio = data.portfolio, profile = brand, hasStore = canUse(data.plan, 'loja');
     return <div className="site-shell">
     <SiteHeader />
     <main>
