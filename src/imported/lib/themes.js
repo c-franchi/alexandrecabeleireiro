@@ -1,27 +1,28 @@
 export const themeIds = ['barber', 'estetica', 'saude', 'petshop', 'geral'];
 export const themes = {
-    barber: { name: 'Barbearia', description: 'Escuro e dourado', hero: '/__l5e/assets-v1/d5d565e7-539b-4fd4-b353-9a110da445bb/hero-studio.jpg', samples: [
+    barber: { name: 'Barbearia', description: 'Grafite e cobre · estilo urbano', hero: '/__l5e/assets-v1/e5001b53-ad88-4c85-8014-5d5ad998b333/hero-barber.jpg', samples: [
         { name: 'Corte masculino', description: 'Corte na tesoura ou máquina com acabamento.', duration_min: 30, price_cents: 4500, icon: 'scissors' },
         { name: 'Barba completa', description: 'Modelagem com toalha quente e navalha.', duration_min: 30, price_cents: 3500, icon: 'beard' },
         { name: 'Corte + barba', description: 'Combo completo de corte e barba.', duration_min: 60, price_cents: 7000, icon: 'scissors' },
         { name: 'Pigmentação', description: 'Disfarce de falhas na barba ou cabelo.', duration_min: 30, price_cents: 3000, icon: 'color' },
         { name: 'Sobrancelha', description: 'Limpeza e alinhamento na navalha.', duration_min: 15, price_cents: 1500, icon: 'eyebrow' },
     ] },
-    estetica: { name: 'Estética', description: 'Claro, rosé e serifado', hero: '/__l5e/assets-v1/26c76226-72a0-4681-a4b0-d1c354cdfc8f/hero-estetica.jpg', samples: [
+    estetica: { name: 'Estética', description: 'Marfim e rosé · tons suaves', hero: '/__l5e/assets-v1/26c76226-72a0-4681-a4b0-d1c354cdfc8f/hero-estetica.jpg', samples: [
         { name: 'Limpeza de pele', description: 'Higienização profunda, extração e hidratação.', duration_min: 60, price_cents: 15000, icon: 'care' },
         { name: 'Design de sobrancelhas', description: 'Mapeamento e modelagem personalizada.', duration_min: 30, price_cents: 5000, icon: 'eyebrow' },
         { name: 'Drenagem linfática', description: 'Massagem para reduzir inchaço e retenção.', duration_min: 60, price_cents: 12000, icon: 'sparkles' },
         { name: 'Micropigmentação', description: 'Técnica fio a fio; valor após avaliação.', duration_min: 120, price_cents: 0, price_variable: true, icon: 'micropigmentation' },
         { name: 'Peeling facial', description: 'Renovação celular para uniformizar a pele.', duration_min: 45, price_cents: 18000, icon: 'care' },
     ] },
-    saude: { name: 'Saúde', description: 'Verde e azul clínico', hero: '/__l5e/assets-v1/0a393258-1392-4364-aadd-b74cf8265836/hero-saude.jpg', samples: [
+    saude: { name: 'Pilates & Saúde', description: 'Verde sálvia · visual natural', hero: '/__l5e/assets-v1/94fb7648-238c-40dd-b60f-539d454380d1/hero-pilates.jpg', samples: [
         { name: 'Consulta inicial', description: 'Avaliação completa e plano de cuidado.', duration_min: 60, price_cents: 20000, icon: 'care' },
         { name: 'Retorno', description: 'Acompanhamento da evolução do tratamento.', duration_min: 30, price_cents: 12000, icon: 'care' },
+        { name: 'Pilates individual', description: 'Sessão individual no aparelho com instrutor.', duration_min: 60, price_cents: 12000, icon: 'sparkles' },
         { name: 'Sessão de fisioterapia', description: 'Atendimento individual com exercícios orientados.', duration_min: 45, price_cents: 15000, icon: 'sparkles' },
         { name: 'Avaliação nutricional', description: 'Bioimpedância e orientação alimentar.', duration_min: 60, price_cents: 18000, icon: 'care' },
         { name: 'Teleconsulta', description: 'Atendimento online por vídeo.', duration_min: 30, price_cents: 10000, icon: 'sparkles' },
     ] },
-    petshop: { name: 'Pet Shop', description: 'Creme, laranja e arredondado', hero: '/__l5e/assets-v1/ee6d8510-ea31-48cb-9cce-bac3f12b11c3/hero-petshop.jpg', samples: [
+    petshop: { name: 'Banho e tosa', description: 'Azul profundo · visual acolhedor', hero: '/__l5e/assets-v1/68268fb0-ce16-4c10-ba9c-e479b2de8bfc/hero-pet.jpg', samples: [
         { name: 'Banho', description: 'Banho com shampoo neutro, secagem e perfume.', duration_min: 60, price_cents: 6000, icon: 'waves' },
         { name: 'Banho e tosa', description: 'Banho completo com tosa higiênica ou na máquina.', duration_min: 90, price_cents: 9000, icon: 'scissors' },
         { name: 'Tosa na tesoura', description: 'Tosa estilizada conforme a raça; valor após avaliação.', duration_min: 120, price_cents: 0, price_variable: true, icon: 'scissors' },
