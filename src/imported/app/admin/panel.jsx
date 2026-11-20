@@ -42,6 +42,7 @@ export default function AdminPanel({ section, administrators = [] }) {
     const { confirm, dialog } = useConfirmAction();
     const [services, setServices] = useState([]), [bookings, setBookings] = useState([]), [schedule, setSchedule] = useState({}), [closedInterval, setClosedInterval] = useState(defaultClosedInterval), [name, setName] = useState(''), [duration, setDuration] = useState(''), [price, setPrice] = useState(''), [priceVariable, setPriceVariable] = useState(false), [description, setDescription] = useState(''), [allowInPerson, setAllowInPerson] = useState(true), [icon, setIcon] = useState('scissors'), [message, setMessage] = useState('');
     const [calendarRevision, setCalendarRevision] = useState(0);
+    const [ready,setReady]=useState(false);
     const [blockDate, setBlockDate] = useState(''), [editingSlots, setEditingSlots] = useState(null), [blockStart, setBlockStart] = useState('09:00'), [blockEnd, setBlockEnd] = useState('10:00'), [blocked, setBlocked] = useState([]), [pix, setPix] = useState({ key: '', name: '', city: '' });
     async function refresh() { try {
         const [s, b, h] = await Promise.all(['/api/admin/services', '/api/admin/bookings', '/api/admin/settings'].map(p => fetch(p, { cache: 'no-store' }).then(r => r.json())));
@@ -51,7 +52,7 @@ export default function AdminPanel({ section, administrators = [] }) {
             setBookings(b);
         if (h && typeof h === 'object' && !('error' in h))
             setSchedule(h);
-        setCalendarRevision(value => value + 1);
+        setCalendarRevision(value => value + 1);setReady(true);
     }
     catch {
         setMessage('Falha ao carregar o painel.');
@@ -96,6 +97,7 @@ export default function AdminPanel({ section, administrators = [] }) {
             return;
     } const response = await fetch('/api/admin/bookings', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, action }) }); const data = await response.json(); setMessage(response.ok ? 'Reserva atualizada.' : data.error || 'Falha ao atualizar.'); void refresh(); }
     const upcoming = bookings.filter(b => b.status !== 'CANCELLED' && b.date >= new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()));
+    if(!ready)return <p role="status">Carregando painel…</p>;
     return <div className="admin-grid">{dialog}
  {section === 'assinatura' && <LicensePanel />}
  {section === 'identidade' && <BrandPanel />}
