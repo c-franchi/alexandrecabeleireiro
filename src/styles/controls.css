@@ -174,6 +174,17 @@
   .demo-shell .store-pickup-banner { color: var(--mobile-text) !important; }
   .demo-shell .store-product-copy > strong { color: var(--mobile-action); }
   .demo-shell .store-product-copy .button { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-action); }
+  .demo-shell .client-booking-card,
+  .demo-shell .client-actions-card { background: var(--mobile-surface); color: var(--mobile-text); border-color: var(--mobile-border); box-shadow: none; }
+  .demo-shell .service-details p,
+  .demo-shell .client-booking-card p,
+  .demo-shell .client-actions-card p { color: var(--mobile-muted); }
+  .demo-shell .mini-header a:not(.brand):not(.client-brand),
+  .demo-shell .client-booking-status,
+  .demo-shell .client-card-kicker { color: var(--mobile-action); border-color: var(--mobile-action); }
+  .demo-shell .floating-whatsapp { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-surface); }
+  .demo-shell .legal-acceptance { background: var(--mobile-inset); color: var(--mobile-text); border-color: var(--mobile-border); }
+  .demo-shell .booking-form .booking-details .legal-acceptance input { width: 19px; height: 19px; min-height: 19px; padding: 0; align-self: start; accent-color: var(--mobile-action); }
 }
 
 @media (max-width: 360px) {
