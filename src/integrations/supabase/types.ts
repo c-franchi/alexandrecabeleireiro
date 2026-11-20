@@ -929,6 +929,43 @@ export type Database = {
         Returns: boolean
       }
       salon_cancel: { Args: { _id: string }; Returns: undefined }
+      salon_change_booking: {
+        Args: {
+          _action: string
+          _date?: string
+          _id: string
+          _slots?: string[]
+          _time?: string
+          _user: string
+        }
+        Returns: undefined
+      }
+      salon_create_booking: {
+        Args: {
+          _date: string
+          _method: string
+          _name: string
+          _phone: string
+          _service: string
+          _slots: string[]
+          _time: string
+          _user: string
+        }
+        Returns: string
+      }
+      salon_expire_pix: { Args: never; Returns: undefined }
+      salon_inventory: {
+        Args: {
+          _cost: number
+          _kind: string
+          _note: string
+          _product: string
+          _quantity: number
+          _request: string
+          _user: string
+        }
+        Returns: undefined
+      }
       salon_occupancy: {
         Args: { _date: string }
         Returns: {
