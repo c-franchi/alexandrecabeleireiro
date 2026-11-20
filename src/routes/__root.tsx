@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -17,6 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { SiteProvider } from '@/imported/app/site-context';
 import { plans } from '@/imported/lib/plans';
 import { themeFor } from '@/imported/lib/themes';
+import { readDemoTheme } from '@/imported/lib/demo-theme';
 import PrivacyNotice from '@/imported/app/privacy-notice';
 import WhatsAppFloat from '@/imported/app/whatsapp-float';
 import { Button } from '@/components/ui/button';
@@ -157,7 +158,10 @@ function SiteLayout() {
     return () => subscription.subscription.unsubscribe();
   }, [queryClient, router]);
   const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
-  const theme = themeFor(data.brand);
+  const [demoTheme, setDemoTheme] = useState<string | null>(null);
+  useEffect(() => { setDemoTheme(readDemoTheme()); }, []);
+  const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
+  const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
-  return <SiteProvider brand={data.brand} modules={plan.modules} plan={data.plan}><div data-theme={theme}><Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
+  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan}><div data-theme={theme}><Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
