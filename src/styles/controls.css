@@ -22,3 +22,139 @@
 .locked-section{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 20px}
 .sample-services{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
 .setup-panel{display:grid;gap:18px}
+
+/* The demo notice occupies its own row; it never covers bottom controls. */
+.demo-shell {
+  --demo-notice-height: 52px;
+  --demo-notice-background: oklch(0.28 0.025 250);
+  --demo-notice-foreground: oklch(0.99 0 0);
+  --mobile-page: oklch(0.18 0.005 70);
+  --mobile-surface: oklch(0.24 0.005 70);
+  --mobile-inset: oklch(0.29 0.005 70);
+  --mobile-text: oklch(0.98 0 0);
+  --mobile-muted: oklch(0.82 0.005 70);
+  --mobile-border: oklch(0.48 0.005 70);
+  --mobile-action: oklch(0.80 0.075 65);
+  --mobile-on-action: oklch(0.18 0.005 70);
+}
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  height: var(--demo-notice-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 6px 16px;
+  background: var(--demo-notice-background);
+  color: var(--demo-notice-foreground);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+.demo-banner strong { flex-shrink: 0; }
+.demo-shell .site-shell .topbar { top: var(--demo-notice-height); }
+
+@media (max-width: 800px) {
+  .demo-shell { --demo-notice-height: 64px; background: var(--mobile-page); color: var(--mobile-text); }
+  .demo-banner { flex-direction: column; gap: 2px; font-size: 12px; }
+  .demo-banner strong { font-size: 14px; }
+  .demo-shell:is([data-theme="estetica"], [data-theme="saude"], [data-theme="petshop"], [data-theme="geral"]) {
+    --mobile-page: oklch(0.975 0.003 250);
+    --mobile-surface: oklch(1 0 0);
+    --mobile-inset: oklch(0.945 0.004 250);
+    --mobile-text: oklch(0.24 0.014 250);
+    --mobile-muted: oklch(0.43 0.014 250);
+    --mobile-border: oklch(0.74 0.009 250);
+    --mobile-on-action: oklch(1 0 0);
+  }
+  .demo-shell[data-theme="estetica"] { --mobile-action: oklch(0.46 0.12 12); }
+  .demo-shell[data-theme="saude"] { --mobile-action: oklch(0.40 0.07 160); }
+  .demo-shell[data-theme="petshop"] { --mobile-action: oklch(0.40 0.12 260); }
+  .demo-shell[data-theme="geral"] { --mobile-action: oklch(0.40 0.05 220); }
+  .demo-shell {
+    --background: var(--mobile-page);
+    --foreground: var(--mobile-text);
+    --card: var(--mobile-surface);
+    --card-foreground: var(--mobile-text);
+    --muted-foreground: var(--mobile-muted);
+    --primary: var(--mobile-action);
+    --primary-foreground: var(--mobile-on-action);
+    --border: var(--mobile-border);
+    --input: var(--mobile-border);
+  }
+  .demo-shell .booking-page { background: var(--mobile-page); color: var(--mobile-text); }
+  .demo-shell .site-shell .hero { min-height: calc(100svh - 68px - var(--demo-notice-height)); }
+  .demo-shell .site-shell .topbar,
+  .demo-shell .site-shell .topbar.is-scrolled,
+  .demo-shell .site-shell .topbar .mobile-menu > div,
+  .demo-shell .mini-header,
+  .demo-shell .service-card,
+  .demo-shell .form-panel,
+  .demo-shell .empty,
+  .demo-shell .privacy-notice,
+  .demo-shell .footer { background: var(--mobile-surface); color: var(--mobile-text); border-color: var(--mobile-border); }
+  .demo-shell .nav,
+  .demo-shell .mini-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+  .demo-shell .nav .brand,
+  .demo-shell .mini-header .brand { min-width: 0; white-space: normal; }
+  .demo-shell .mobile-menu { margin-left: 0; }
+  .demo-shell .mobile-menu summary,
+  .demo-shell .mobile-menu a,
+  .demo-shell .booking-layout h1,
+  .demo-shell .booking-step-name,
+  .demo-shell .calendar-heading strong,
+  .demo-shell .calendar-heading span,
+  .demo-shell .field-title,
+  .demo-shell .booking-service-info > strong,
+  .demo-shell .privacy-notice strong { color: var(--mobile-text); }
+  .demo-shell .booking-layout > div > p:not(.eyebrow),
+  .demo-shell .muted,
+  .demo-shell .service-card > p,
+  .demo-shell .service-meta span,
+  .demo-shell .section-head > p:last-child,
+  .demo-shell .booking-step-summary,
+  .demo-shell .booking-service-info small,
+  .demo-shell .booking-service-meta,
+  .demo-shell .calendar-weekday,
+  .demo-shell .privacy-notice p,
+  .demo-shell .footer p { color: var(--mobile-muted); }
+  .demo-shell .eyebrow,
+  .demo-shell .service-meta strong,
+  .demo-shell .booking-service-meta b,
+  .demo-shell .booking-service-chevron,
+  .demo-shell .booking-step-chevron,
+  .demo-shell .privacy-notice a,
+  .demo-shell .legal-acceptance a { color: var(--mobile-action); }
+  .demo-shell .site-shell .button:not(.secondary):not(.outline),
+  .demo-shell .booking-page .button:not(.secondary):not(.outline),
+  .demo-shell .privacy-notice .button { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-action); box-shadow: none; }
+  .demo-shell .site-shell .button.secondary,
+  .demo-shell .site-shell .button.outline { background: var(--mobile-surface); color: var(--mobile-action); border-color: var(--mobile-action); }
+  .demo-shell .booking-form { padding: 12px; box-shadow: none; }
+  .demo-shell .booking-form .booking-step { background: var(--mobile-surface); border-color: var(--mobile-border); scroll-margin-top: calc(var(--demo-notice-height) + 16px); }
+  .demo-shell .booking-form .booking-step.is-disabled { opacity: 1; background: var(--mobile-inset); }
+  .demo-shell .booking-step-trigger:disabled { opacity: 1; color: var(--mobile-muted); }
+  .demo-shell .booking-form .booking-step-trigger { grid-template-columns: 30px minmax(0, 1fr) 18px; white-space: normal; gap: 6px 8px; }
+  .demo-shell .booking-step-number { grid-row: 1 / 3; color: var(--mobile-action); border-color: var(--mobile-action); }
+  .demo-shell .booking-step-name { grid-column: 2; }
+  .demo-shell .booking-form .booking-step-summary { grid-column: 2; grid-row: 2; text-align: left; white-space: normal; }
+  .demo-shell .booking-step-chevron { grid-column: 3; grid-row: 1 / 3; }
+  .demo-shell .booking-form .booking-service-option { background: var(--mobile-surface); color: var(--mobile-text); border-color: var(--mobile-border); border-radius: 8px; }
+  .demo-shell .booking-form .booking-service-option:hover,
+  .demo-shell .booking-form .booking-service-option.selected { background: var(--mobile-inset); border-color: var(--mobile-action); }
+  .demo-shell .booking-form .booking-service-info small { white-space: normal; font-size: 14px; line-height: 1.4; }
+  .demo-shell .booking-form .booking-service-meta { font-size: 14px; }
+  .demo-shell .calendar-grid button,
+  .demo-shell .calendar-heading button,
+  .demo-shell .time-grid button,
+  .demo-shell .form-panel input:not([type="checkbox"]),
+  .demo-shell .form-panel select { background: var(--mobile-surface); color: var(--mobile-text); border-color: var(--mobile-border); }
+  .demo-shell:is([data-theme="estetica"], [data-theme="saude"], [data-theme="petshop"], [data-theme="geral"]) .form-panel :is(input, select) { color-scheme: light; }
+  .demo-shell .calendar-grid button { padding: 0; min-width: 0; }
+  .demo-shell .calendar-grid button:disabled { opacity: 1; background: var(--mobile-inset); color: var(--mobile-muted); border-color: transparent; font-weight: 400; }
+  .demo-shell .calendar-grid button.selected,
+  .demo-shell .time-grid button.selected { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-action); }
+  .demo-shell .privacy-notice { bottom: max(12px, env(safe-area-inset-bottom)); }
+}

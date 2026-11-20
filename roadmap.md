@@ -1,4 +1,5 @@
 # Repository import
+- [ ] Reposition the demo notice and improve mobile theme contrast; verify the simulated booking on phones.
 - [x] Preserve original public pages, branding, images and navigation.
 - [x] Move booking, customer and management data connections to Lovable Cloud.
 - [x] Preserve production services and document external setup blockers.

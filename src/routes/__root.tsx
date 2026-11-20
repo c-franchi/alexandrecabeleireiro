@@ -176,13 +176,14 @@ function SiteLayout() {
   const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
-  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme}><Outlet /><WhatsAppFloat /><PrivacyNotice />{demoTheme ? <DemoBanner /> : null}</div></SiteProvider>;
+  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}<Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
 
 function DemoBanner() {
   return (
-    <div role="status" style={{ position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999, background: '#b45309', color: '#fffbeb', textAlign: 'center', fontSize: 13, fontWeight: 600, padding: '8px 16px', lineHeight: 1.4, boxShadow: '0 -2px 12px rgba(0,0,0,0.25)' }}>
-      Ambiente de teste — esta é uma demonstração. Nenhum dado é salvo e nenhum agendamento ou pedido é real.
+    <div role="status" className="demo-banner">
+      <strong>Ambiente de teste</strong>
+      <span>Nada é salvo. Agendamentos e pedidos são fictícios.</span>
     </div>
   );
 }
