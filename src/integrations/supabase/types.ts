@@ -928,6 +928,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      salon_block_interval: {
+        Args: {
+          _date: string
+          _old?: string[]
+          _slots: string[]
+          _user: string
+        }
+        Returns: undefined
+      }
       salon_cancel: { Args: { _id: string }; Returns: undefined }
       salon_change_booking: {
         Args: {
@@ -984,6 +993,10 @@ export type Database = {
           slot: string
         }[]
       }
+      salon_order_update: {
+        Args: { _id: string; _payment: string; _status: string; _user: string }
+        Returns: undefined
+      }
       salon_reserve: {
         Args: {
           _date: string
@@ -995,6 +1008,10 @@ export type Database = {
           _time: string
         }
         Returns: string
+      }
+      salon_supply_action: {
+        Args: { _body: Json; _user: string }
+        Returns: undefined
       }
     }
     Enums: {
