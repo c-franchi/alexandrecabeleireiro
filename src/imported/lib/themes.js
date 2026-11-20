@@ -1,4 +1,4 @@
-export const themeIds = ['barber', 'estetica', 'saude', 'geral'];
+export const themeIds = ['barber', 'estetica', 'saude', 'petshop', 'geral'];
 export const themes = {
     barber: { name: 'Barbearia', description: 'Escuro e dourado', hero: '/__l5e/assets-v1/d5d565e7-539b-4fd4-b353-9a110da445bb/hero-studio.jpg', samples: [
         { name: 'Corte masculino', description: 'Corte na tesoura ou máquina com acabamento.', duration_min: 30, price_cents: 4500, icon: 'scissors' },
@@ -20,6 +20,14 @@ export const themes = {
         { name: 'Sessão de fisioterapia', description: 'Atendimento individual com exercícios orientados.', duration_min: 45, price_cents: 15000, icon: 'sparkles' },
         { name: 'Avaliação nutricional', description: 'Bioimpedância e orientação alimentar.', duration_min: 60, price_cents: 18000, icon: 'care' },
         { name: 'Teleconsulta', description: 'Atendimento online por vídeo.', duration_min: 30, price_cents: 10000, icon: 'sparkles' },
+    ] },
+    petshop: { name: 'Pet Shop', description: 'Creme, laranja e arredondado', hero: , samples: [
+        { name: 'Banho', description: 'Banho com shampoo neutro, secagem e perfume.', duration_min: 60, price_cents: 6000, icon: 'waves' },
+        { name: 'Banho e tosa', description: 'Banho completo com tosa higiênica ou na máquina.', duration_min: 90, price_cents: 9000, icon: 'scissors' },
+        { name: 'Tosa na tesoura', description: 'Tosa estilizada conforme a raça; valor após avaliação.', duration_min: 120, price_cents: 0, price_variable: true, icon: 'scissors' },
+        { name: 'Hidratação de pelos', description: 'Tratamento para pelos macios e brilhantes.', duration_min: 30, price_cents: 3500, icon: 'care' },
+        { name: 'Corte de unhas', description: 'Corte e lixamento das unhas com segurança.', duration_min: 15, price_cents: 2000, icon: 'sparkles' },
+        { name: 'Consulta veterinária', description: 'Avaliação clínica do seu pet.', duration_min: 30, price_cents: 15000, icon: 'care' },
     ] },
     geral: { name: 'Geral', description: 'Vibrante e moderno', hero: '/__l5e/assets-v1/26977a49-f57b-45ea-aaa7-343391f79f78/hero-geral.jpg', samples: [
         { name: 'Serviço Básico', description: 'Atendimento essencial e rápido.', duration_min: 30, price_cents: 5000, icon: 'sparkles' },
