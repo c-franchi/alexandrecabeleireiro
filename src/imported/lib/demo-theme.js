@@ -14,3 +14,11 @@ export function readDemoTheme() {
   if (isTheme(saved)) return saved;
   return themeFromHost(window.location.hostname);
 }
+// Server-safe theme detection: reads ?tema= straight from the route's search string so the
+// very first render (including the server-rendered HTML) is already in the right theme.
+export function demoThemeFromSearch(searchStr) {
+  if (typeof window !== 'undefined') return readDemoTheme();
+  const param = new URLSearchParams(String(searchStr || '')).get('tema');
+  if (param === 'padrao') return null;
+  return isTheme(param) ? param : null;
+}

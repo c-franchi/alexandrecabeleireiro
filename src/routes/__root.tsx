@@ -17,7 +17,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { SiteProvider } from '@/imported/app/site-context';
 import { plans } from '@/imported/lib/plans';
 import { themeFor } from '@/imported/lib/themes';
-import { readDemoTheme } from '@/imported/lib/demo-theme';
+import { demoThemeFromSearch, readDemoTheme } from '@/imported/lib/demo-theme';
 import PrivacyNotice from '@/imported/app/privacy-notice';
 import WhatsAppFloat from '@/imported/app/whatsapp-float';
 import { Button } from '@/components/ui/button';
@@ -84,7 +84,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: ({ context }) => context.queryClient.ensureQueryData(siteQuery),
+  loader: async ({ context, location }) => {
+    const demoTheme = demoThemeFromSearch(location.searchStr);
+    await context.queryClient.ensureQueryData(siteQuery);
+    return { demoTheme };
+  },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -158,7 +162,7 @@ function SiteLayout() {
     return () => subscription.subscription.unsubscribe();
   }, [queryClient, router]);
   const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
-  const [demoTheme, setDemoTheme] = useState<string | null>(null);
+  const [demoTheme, setDemoTheme] = useState<string | null>(Route.useLoaderData().demoTheme);
   useEffect(() => { setDemoTheme(readDemoTheme()); }, []);
   const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
   const theme = themeFor(brand);
