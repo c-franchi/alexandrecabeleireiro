@@ -17,7 +17,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { SiteProvider } from '@/imported/app/site-context';
 import { plans } from '@/imported/lib/plans';
 import { themeFor } from '@/imported/lib/themes';
-import { demoThemeFromSearch, readDemoTheme } from '@/imported/lib/demo-theme';
+import { demoThemeFromSearch, readDemoTheme, themeFromHost } from '@/imported/lib/demo-theme';
+import { createIsomorphicFn } from '@tanstack/react-start';
+import { getRequestHost } from '@tanstack/react-start/server';
+const requestHostTheme = createIsomorphicFn().server(() => { try { return themeFromHost(getRequestHost()); } catch { return null; } }).client(() => null);
 import PrivacyNotice from '@/imported/app/privacy-notice';
 import WhatsAppFloat from '@/imported/app/whatsapp-float';
 import { Button } from '@/components/ui/button';
@@ -85,7 +88,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: async ({ context, location }) => {
-    const demoTheme = demoThemeFromSearch(location.searchStr);
+    const demoTheme = demoThemeFromSearch(location.searchStr) ?? requestHostTheme();
     await context.queryClient.ensureQueryData(siteQuery);
     return { demoTheme };
   },
@@ -164,6 +167,12 @@ function SiteLayout() {
   const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
   const [demoTheme, setDemoTheme] = useState<string | null>(Route.useLoaderData().demoTheme);
   useEffect(() => { setDemoTheme(readDemoTheme()); }, []);
+  useEffect(() => {
+    if (!demoTheme || themeFromHost(window.location.hostname) === demoTheme) return;
+    const onClick = (e: MouseEvent) => { const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null; if (!a || a.origin !== window.location.origin || a.target === '_blank' || new URL(a.href).searchParams.has('tema')) return; const url = new URL(a.href); url.searchParams.set('tema', demoTheme); a.href = url.toString(); };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [demoTheme]);
   const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);

@@ -8,6 +8,7 @@ import AccountAccess from '@/imported/app/cliente/account-access';
 import ReceiptUpload from '@/imported/app/cliente/receipt-upload';
 import ServiceThumbnail from '@/imported/app/service-thumbnail';
 import { durationLabel, servicePriceLabel } from '@/imported/lib/booking';
+import { demoOpenDates, demoTimes } from '@/imported/lib/demo-theme';
 const salonToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T12:00:00Z`));
 const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -18,8 +19,8 @@ export default function BookingForm({ initialServices, requestedService, request
     const initialService = initialServices.find(s => s.id === requestedService);
     const [services, setServices] = useState(initialServices), [service, setService] = useState(initialService?.id || ''), [date, setDate] = useState(initialDate), [time, setTime] = useState(''), [times, setTimes] = useState([]), [month, setMonth] = useState((initialDate || today).slice(0, 7)), [name, setName] = useState(''), [phone, setPhone] = useState(''), [phoneSaved, setPhoneSaved] = useState(false), [message, setMessage] = useState(''), [loading, setLoading] = useState(false), [bookingId, setBookingId] = useState(''), [pixDeadline, setPixDeadline] = useState(null), [done, setDone] = useState(false), [paymentMethod, setPaymentMethod] = useState(initialService && !initialService.allow_in_person_payment ? 'PIX' : 'IN_PERSON'), [signedIn, setSignedIn] = useState(null), [openDates, setOpenDates] = useState([]), [calendarLoading, setCalendarLoading] = useState(false), [acceptedLegal, setAcceptedLegal] = useState(false), [step, setStep] = useState(initialService ? 'date' : 'service');
     const dateRef = useRef(null), timeRef = useRef(null), detailsRef = useRef(null);
-    useEffect(() => { fetch('/api/auth/me').then(r => r.json()).then(data => setSignedIn(Boolean(data?.email))).catch(() => setSignedIn(false)); }, []);
-    useEffect(() => { if (!signedIn)
+    useEffect(() => { if (demoAvailabilityId) { setSignedIn(true); return; } fetch('/api/auth/me').then(r => r.json()).then(data => setSignedIn(Boolean(data?.email))).catch(() => setSignedIn(false)); }, []);
+    useEffect(() => { if (!signedIn || demoAvailabilityId)
         return; fetch('/api/cliente/profile').then(r => r.json()).then(data => { if (data.name)
         setName(data.name); if (data.phone) {
         setPhone(data.phone);
@@ -38,7 +39,7 @@ export default function BookingForm({ initialServices, requestedService, request
         setMessage('Não foi possível carregar os serviços.'); }).catch(() => { if (!initialServices.length)
         setMessage('Não foi possível carregar os serviços.'); }); }, [initialServices.length, requestedService]);
     useEffect(() => { if (!service)
-        return; let active = true; fetch(`/api/availability?service=${encodeURIComponent(demoAvailabilityId || service)}&month=${month}`).then(async (r) => { const data = await r.json(); if (!r.ok)
+        return; if (demoAvailabilityId) { const open = demoOpenDates(month, today); setOpenDates(open); setDate(c => c && c.startsWith(`${month}-`) && !open.includes(c) ? '' : c); setCalendarLoading(false); return; } let active = true; fetch(`/api/availability?service=${encodeURIComponent(service)}&month=${month}`).then(async (r) => { const data = await r.json(); if (!r.ok)
         throw Error(data.error || 'Não foi possível carregar o calendário.'); return data; }).then(data => { if (active) {
         const open = data.dates || [];
         setOpenDates(open);
@@ -48,7 +49,7 @@ export default function BookingForm({ initialServices, requestedService, request
         setMessage(error instanceof Error ? error.message : 'Não foi possível carregar o calendário.'); }).finally(() => { if (active)
         setCalendarLoading(false); }); return () => { active = false; }; }, [service, month]);
     useEffect(() => { if (!service || !date)
-        return; let active = true; fetch(`/api/availability?service=${encodeURIComponent(demoAvailabilityId || service)}&date=${encodeURIComponent(date)}`).then(r => r.json()).then(data => { if (active) {
+        return; if (demoAvailabilityId) { const t = setTimeout(() => { const available = demoTimes(date); setTimes(available); if (service === requestedService && date === initialDate) { if (requestedTime && available.includes(requestedTime)) { setTime(requestedTime); setStep('details'); } else if (!requestedTime) setStep('time'); } setLoading(false); }, 250); return () => clearTimeout(t); } let active = true; fetch(`/api/availability?service=${encodeURIComponent(service)}&date=${encodeURIComponent(date)}`).then(r => r.json()).then(data => { if (active) {
         const available = data.times || [];
         setTimes(available);
         if (service === requestedService && date === initialDate) {
@@ -75,7 +76,7 @@ export default function BookingForm({ initialServices, requestedService, request
     maximum.setUTCFullYear(maximum.getUTCFullYear() + 1);
     const maxMonth = maximum.toISOString().slice(0, 7);
     function moveMonth(delta) { setOpenDates([]); setCalendarLoading(true); const target = new Date(Date.UTC(year, monthNumber - 1 + delta, 1)); setMonth(target.toISOString().slice(0, 7)); }
-    async function submit(e) { e.preventDefault(); setMessage(''); if (demoAvailabilityId) { setMessage('Esta é uma demonstração: nenhum agendamento foi salvo.'); return; } setLoading(true); try {
+    async function submit(e) { e.preventDefault(); setMessage(''); if (demoAvailabilityId) { setDone(true); return; } setLoading(true); try {
         const response = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ service, date, time, name, phone, payment_method: paymentMethod, acceptedLegal, legalVersion: '2026-09-26' }) });
         const result = await response.json();
         if (!response.ok)
@@ -91,7 +92,7 @@ export default function BookingForm({ initialServices, requestedService, request
         setLoading(false);
     } }
     if (done)
-        return <div className="form-panel booking-success"><CheckCircle2 size={54} aria-hidden="true"/><h2>{paymentMethod === 'PIX' ? 'Horário reservado: pague com Pix' : 'Agendamento confirmado'}</h2><p>{selected?.name} · {dateLabel(date)} às {time}</p>{paymentMethod === 'PIX' && bookingId ? <div className="booking-pix"><h3>Pague com Pix</h3><ReceiptUpload id={bookingId} status="AWAITING_PAYMENT" expiresAt={pixDeadline} immediate/></div> : <p>{selected?.price_variable ? 'Valor a combinar após avaliação. Nenhum pagamento foi cobrado na reserva.' : 'Pagamento no atendimento.'}</p>}<a className="button" href="/cliente">Ver meus agendamentos</a></div>;
+        return <div className="form-panel booking-success"><CheckCircle2 size={54} aria-hidden="true"/><h2>{paymentMethod === 'PIX' ? 'Horário reservado: pague com Pix' : 'Agendamento confirmado'}</h2><p>{selected?.name} · {dateLabel(date)} às {time}</p>{paymentMethod === 'PIX' && bookingId ? <div className="booking-pix"><h3>Pague com Pix</h3><ReceiptUpload id={bookingId} status="AWAITING_PAYMENT" expiresAt={pixDeadline} immediate/></div> : <p>{selected?.price_variable ? 'Valor a combinar após avaliação. Nenhum pagamento foi cobrado na reserva.' : 'Pagamento no atendimento.'}</p>}{demoAvailabilityId ? <><p className="muted">Demonstração: este agendamento é fictício e nada foi salvo.</p><Button className="button" type="button" onClick={() => { setDone(false); setService(''); setDate(''); setTime(''); setStep('service'); }}>Fazer outro teste</Button></> : <a className="button" href="/cliente">Ver meus agendamentos</a>}</div>;
     const afterLogin = `/agendar?service=${encodeURIComponent(service)}${date ? `&date=${encodeURIComponent(date)}` : ''}${time ? `&time=${encodeURIComponent(time)}` : ''}`;
     return <div className="form-panel booking-form">
     <section className="booking-step" aria-label="Etapa 1: serviço">
