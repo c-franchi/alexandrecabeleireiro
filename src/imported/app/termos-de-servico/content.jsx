@@ -1,8 +1,8 @@
-import { getBrand } from '@/imported/lib/site-settings';
+import { useSite } from '@/imported/app/site-context';
 import BrandLogo from '@/imported/app/site-context';
 import Link from '@/imported/link';
-export default async function TermsPage() {
-    const brand = await getBrand();
+export default function TermsPage() {
+    const { brand } = useSite();
     return <main className="legal-page"><div className="legal-wrap"><nav className="legal-nav" aria-label="Navegação"><Link className="legal-brand" href="/" aria-label="Página inicial"><BrandLogo /></Link><div className="legal-nav-actions"><Link href="/">Página inicial</Link><a className="legal-booking-link" href="/agendar">Agendar horário</a></div></nav><p className="eyebrow">INFORMAÇÕES DO APLICATIVO</p><h1>Termos de Serviço</h1><p className="legal-updated">Versão de 26 de setembro de 2026</p>
     <p>Estes termos explicam as condições para usar o site e aplicativo de agendamentos de {brand.name}. Para dúvidas sobre o atendimento ou estes termos, fale pelo <a href={brand.whatsapp ? `https://wa.me/${brand.whatsapp}` : '/'}>contato do estabelecimento</a>.</p>
     <h2>1. Conta e acesso</h2><p>Você pode entrar com Google ou criar uma conta com e-mail e senha. Forneça informações corretas, mantenha suas credenciais em segurança e avise o estabelecimento se suspeitar de acesso indevido. Não compartilhe sua conta para consultar dados de outra pessoa.</p>

@@ -26,7 +26,7 @@ export default function AccountAccess({ clientId, redirectTo = '/cliente', compa
             if (mode === 'register') {
                 setMode('login');
                 setPassword('');
-                setNotice('Conta criada. Entre com seu e-mail e senha.');
+                setNotice(result.confirmationRequired ? 'Confira seu e-mail para confirmar a conta. Depois, entre com sua senha.' : 'Conta criada. Entre com seu e-mail e senha.');
             }
             else
                 window.location.assign(redirectTo);
@@ -41,6 +41,6 @@ export default function AccountAccess({ clientId, redirectTo = '/cliente', compa
     return <div className={`account-access${compact ? ' compact' : ''}`}>
     <div className="account-tabs" role="tablist" aria-label="Acesso à conta"><Button type="button" role="tab" aria-selected={mode === 'login'} onClick={() => { setMode('login'); setError(''); setNotice(''); }}>Entrar</Button><Button type="button" role="tab" aria-selected={mode === 'register'} onClick={() => { setMode('register'); setError(''); setNotice(''); }}>Criar conta</Button></div>
     <form onSubmit={submit} className="account-fields"><h2>{mode === 'login' ? 'Acesse sua agenda' : 'Crie sua conta'}</h2>{mode === 'register' && <label>Nome completo<input autoComplete="name" required minLength={2} maxLength={100} value={name} onChange={e => setName(e.target.value)} placeholder="Seu nome"/></label>}<label>E-mail<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="voce@exemplo.com"/></label><label>Senha<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'register' ? 10 : 1} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} placeholder={mode === 'register' ? 'Mínimo de 10 caracteres' : 'Sua senha'}/></label><label className="legal-acceptance"><input type="checkbox" required checked={acceptedLegal} onChange={e => setAcceptedLegal(e.target.checked)}/><span>Li e aceito os <Link href="/termos-de-servico" target="_blank">Termos de Serviço</Link> e estou ciente da <Link href="/politica-de-privacidade" target="_blank">Política de Privacidade</Link>.</span></label>{notice && <p role="status" className="account-notice">{notice}</p>}{error && <p role="alert" className="error">{error}</p>}<Button type="submit" className="button" disabled={busy}>{busy ? 'Aguarde...' : mode === 'login' ? 'Entrar na conta' : 'Criar conta'}</Button></form>
-    <div className="account-divider"><span>ou continue com</span></div><GoogleLogin clientId={clientId} redirectTo={redirectTo} termsAccepted={acceptedLegal}/><a className="account-home" href="/">Voltar à página inicial</a>
+    <a className="account-home" href="/auth?mode=reset">Esqueci minha senha</a><div className="account-divider"><span>ou continue com</span></div><GoogleLogin clientId={clientId} redirectTo={redirectTo} termsAccepted={acceptedLegal}/><a className="account-home" href="/">Voltar à página inicial</a>
   </div>;
 }
