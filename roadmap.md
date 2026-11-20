@@ -1,4 +1,6 @@
 # Repository import
+- [ ] Add isolated interactive management demos with niche data and verify local-only edits.
+- [ ] Personalize home-screen installation identity and icons by demo theme and client brand.
 - [x] Reposition the demo notice and improve mobile theme contrast; verify the simulated booking on phones.
 - [x] Preserve original public pages, branding, images and navigation.
 - [x] Move booking, customer and management data connections to Lovable Cloud.
