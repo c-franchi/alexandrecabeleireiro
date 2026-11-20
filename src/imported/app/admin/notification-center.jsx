@@ -15,7 +15,7 @@ export default function NotificationCenter() {
             if (!r.ok)
                 return;
             const value = await r.json(), latest = value.items[0];
-            if (lastSeen.current && latest && latest.id !== lastSeen.current && 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('eric-device-alerts') === 'on') {
+            if (lastSeen.current && latest && latest.id !== lastSeen.current && 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('agendaai-device-alerts') === 'on') {
                 const seen = value.items.findIndex(item => item.id === lastSeen.current);
                 for (const item of value.items.slice(0, seen < 0 ? 1 : seen).reverse())
                     if (!item.read_at)
