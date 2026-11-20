@@ -21,7 +21,7 @@ export const themes = {
         { name: 'Avaliação nutricional', description: 'Bioimpedância e orientação alimentar.', duration_min: 60, price_cents: 18000, icon: 'care' },
         { name: 'Teleconsulta', description: 'Atendimento online por vídeo.', duration_min: 30, price_cents: 10000, icon: 'sparkles' },
     ] },
-    petshop: { name: 'Pet Shop', description: 'Creme, laranja e arredondado', hero: , samples: [
+    petshop: { name: 'Pet Shop', description: 'Creme, laranja e arredondado', hero: '', samples: [
         { name: 'Banho', description: 'Banho com shampoo neutro, secagem e perfume.', duration_min: 60, price_cents: 6000, icon: 'waves' },
         { name: 'Banho e tosa', description: 'Banho completo com tosa higiênica ou na máquina.', duration_min: 90, price_cents: 9000, icon: 'scissors' },
         { name: 'Tosa na tesoura', description: 'Tosa estilizada conforme a raça; valor após avaliação.', duration_min: 120, price_cents: 0, price_variable: true, icon: 'scissors' },
