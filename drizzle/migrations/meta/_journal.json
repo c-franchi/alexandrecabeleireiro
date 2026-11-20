@@ -36,6 +36,13 @@
       "when": 1795205151044,
       "tag": "0004_plan_enforcement",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795206526444,
+      "tag": "0005_owner_admin_grant",
+      "breakpoints": true
     }
   ]
 }
