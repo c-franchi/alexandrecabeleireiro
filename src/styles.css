@@ -11,6 +11,7 @@
 @import "./styles/site.css";
 @import "./styles/controls.css";
 @import "./styles/themes.css";
+@import "./styles/demo-management.css";
 
 @custom-variant dark (&:is(.dark *));
 
