@@ -22,3 +22,8 @@ export function demoThemeFromSearch(searchStr) {
   if (param === 'padrao') return null;
   return isTheme(param) ? param : null;
 }
+
+// Fake availability for demo sites: nothing is read from or written to the database.
+const seed = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+export function demoOpenDates(month, today) { const days = new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate(), out = []; for (let d = 1; d <= days; d++) { const at = `${month}-${String(d).padStart(2, '0')}`; if (at <= today) continue; const wd = new Date(`${at}T12:00:00Z`).getUTCDay(); if (wd === 0 || seed(at) % 9 === 0) continue; out.push(at); } return out; }
+export function demoTimes(date) { const wd = new Date(`${date}T12:00:00Z`).getUTCDay(), end = wd === 6 ? 13 : 18, out = []; for (let h = 9; h < end; h++) for (const m of ['00', '30']) { const t = `${String(h).padStart(2, '0')}:${m}`; if (seed(date + t) % 3 !== 0) out.push(t); } return out; }
