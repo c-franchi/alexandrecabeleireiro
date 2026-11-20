@@ -10,10 +10,11 @@ import SiteHeader from '@/imported/app/site-header';
 import Link from '@/imported/link';
 import { canUse } from '@/imported/lib/plans';
 import { heroFor } from '@/imported/lib/themes';
+import { demoServices } from '@/imported/lib/demo-theme';
 export default function Home() {
     const { data } = useSuspenseQuery(siteQuery);
-    const { brand } = useSite();
-    const works = brand.examples, services = data.services, products = data.products, portfolio = data.portfolio, profile = brand, hasStore = canUse(data.plan, 'loja');
+    const { brand, demoTheme } = useSite();
+    const works = brand.examples, services = demoTheme ? demoServices(demoTheme) : data.services, products = data.products, portfolio = data.portfolio, profile = brand, hasStore = canUse(data.plan, 'loja');
     return <div className="site-shell">
     <SiteHeader />
     <main>

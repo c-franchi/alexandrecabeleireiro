@@ -1,4 +1,7 @@
-import { isTheme } from './themes';
+import { isTheme, themes } from './themes';
+const HOSTS = { barber: 'barber', barbearia: 'barber', estetica: 'estetica', pet: 'petshop', petshop: 'petshop', saude: 'saude', pilates: 'saude', geral: 'geral' };
+export function themeFromHost(host) { const sub = String(host || '').toLowerCase().split('.')[0]; return HOSTS[sub] || null; }
+export const demoServices = (theme) => (themes[theme]?.samples || []).map((s, i) => ({ ...s, id: `demo-${i}`, active: true, allow_in_person_payment: true }));
 const KEY = 'agendaai-demo-theme';
 // Reads ?tema= (or the session copy) so prospects can preview a theme without saving anything.
 export function readDemoTheme() {
@@ -7,5 +10,6 @@ export function readDemoTheme() {
   if (param === 'padrao') { sessionStorage.removeItem(KEY); return null; }
   if (isTheme(param)) { sessionStorage.setItem(KEY, param); return param; }
   const saved = sessionStorage.getItem(KEY);
-  return isTheme(saved) ? saved : null;
+  if (isTheme(saved)) return saved;
+  return themeFromHost(window.location.hostname);
 }
