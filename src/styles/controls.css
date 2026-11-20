@@ -157,4 +157,25 @@
   .demo-shell .calendar-grid button.selected,
   .demo-shell .time-grid button.selected { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-action); }
   .demo-shell .privacy-notice { bottom: max(12px, env(safe-area-inset-bottom)); }
+  .demo-shell .privacy-notice .ui-button-primary { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-action); }
+  .demo-shell .store-page { background: var(--mobile-page); color: var(--mobile-text); }
+  .demo-shell .store-product-card,
+  .demo-shell .store-pickup-banner,
+  .demo-shell .client-welcome,
+  .demo-shell .client-content .booking-list,
+  .demo-shell .site-footer { background: var(--mobile-surface); color: var(--mobile-text); border-color: var(--mobile-border); box-shadow: none; }
+  .demo-shell .store-hero h1,
+  .demo-shell .store-product-copy h3,
+  .demo-shell .client-welcome h1 { color: var(--mobile-text); }
+  .demo-shell .store-hero > p,
+  .demo-shell .store-product-copy p,
+  .demo-shell .client-welcome p:last-child,
+  .demo-shell .client-content .booking-list span { color: var(--mobile-muted); }
+  .demo-shell .store-pickup-banner { color: var(--mobile-text) !important; }
+  .demo-shell .store-product-copy > strong { color: var(--mobile-action); }
+  .demo-shell .store-product-copy .button { background: var(--mobile-action); color: var(--mobile-on-action); border-color: var(--mobile-action); }
+}
+
+@media (max-width: 360px) {
+  .demo-shell { --demo-notice-height: 72px; }
 }
