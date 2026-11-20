@@ -940,6 +940,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      salon_checkout: {
+        Args: {
+          _email: string
+          _items: Json
+          _method: string
+          _name: string
+          _phone: string
+          _request: string
+          _user: string
+        }
+        Returns: Json
+      }
       salon_create_booking: {
         Args: {
           _date: string
