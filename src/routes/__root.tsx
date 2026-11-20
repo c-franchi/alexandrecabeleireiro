@@ -184,6 +184,14 @@ function SiteLayout() {
   const brand = demoTheme ? { ...data.brand, name: demoNames[demoTheme], theme: demoTheme, logo: pwaIdentity(data.brand, demoTheme).icon, heroLogo: '', heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
+  useEffect(() => {
+    const identity = pwaIdentity(data.brand, demoTheme);
+    document.querySelector('link[rel="manifest"]')?.setAttribute('href', identity.manifest);
+    document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', identity.icon);
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', demoTheme ? identity.icon : data.brand.logo || favicon.url);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
+    document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
+  }, [data.brand, demoTheme]);
   const pages = <Outlet />;
   return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }

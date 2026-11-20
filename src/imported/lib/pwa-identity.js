@@ -19,6 +19,7 @@ export const pwaThemes = {
   petshop: { color: '#064A9F', icons: [petshop192.url, petshop512.url] },
   geral: { color: '#009C9F', icons: [geral192.url, geral512.url] },
 };
+/** @param {any} brand @param {string|null|undefined} theme */
 export function pwaIdentity(brand, theme = null) {
   const palette = pwaThemes[isTheme(theme) ? theme : brand.theme] || pwaThemes.barber;
   const demo = isTheme(theme);
@@ -28,6 +29,7 @@ export function pwaIdentity(brand, theme = null) {
   const icons = logo ? [{ src: logo, sizes: 'any', purpose: 'any' }] : (demo ? palette.icons : [default192.url, default512.url]).map((src, i) => ({ src, sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: 'any' }));
   return { name, color: palette.color, icons, icon: icons[0].src, manifest: `/api/public/manifest?${demo ? `tema=${theme}` : ''}` };
 }
+/** @param {any} brand @param {string|null|undefined} theme */
 export function buildManifest(brand, theme = null) {
   const identity = pwaIdentity(brand, theme);
   const query = isTheme(theme) ? `&tema=${theme}` : '';

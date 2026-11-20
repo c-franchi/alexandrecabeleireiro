@@ -6,8 +6,8 @@ import brand from '@/imported/config/brand.json';
 describe('Isolated management demo', () => {
   it('uses pet services and simulated pet customers, not barber services', () => {
     const state = createDemoAdmin('petshop');
-    expect(state.services.some(s => s.name === 'Banho e tosa')).toBe(true);
-    expect(state.services.some(s => s.name === 'Corte masculino')).toBe(false);
+    expect(state.services.some((s: {name:string}) => s.name === 'Banho e tosa')).toBe(true);
+    expect(state.services.some((s: {name:string}) => s.name === 'Corte masculino')).toBe(false);
     expect(state.bookings[0]?.name).toBe('Ana Souza · Thor');
   });
   it('updates only the current demonstration and resets in a new visit', () => {

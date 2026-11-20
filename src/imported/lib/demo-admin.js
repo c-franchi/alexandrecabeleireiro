@@ -1,6 +1,7 @@
 import { demoServices } from './demo-theme';
 
 export const demoAdminSections = ['dashboard', 'agenda', 'agendar', 'servicos', 'financeiro', 'estoque', 'loja'];
+/** @type {Record<string,string>} */
 export const demoNames = { barber: 'Barbearia Demo', estetica: 'Estética Demo', saude: 'Pilates & Saúde Demo', petshop: 'Pet Shop Demo', geral: 'Studio Demo' };
 const products = {
   barber: ['Pomada modeladora', 'Óleo para barba', 'Shampoo profissional'],
