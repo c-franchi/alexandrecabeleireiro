@@ -12,7 +12,7 @@ const salonToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/S
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T12:00:00Z`));
 const weekDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const dateLabel = (value) => new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`));
-export default function BookingForm({ initialServices, requestedService, requestedDate, requestedTime, googleId }) {
+export default function BookingForm({ initialServices, requestedService, requestedDate, requestedTime, googleId, demoAvailabilityId = '' }) {
     const today = salonToday();
     const initialDate = isDate(requestedDate) && requestedDate >= today ? requestedDate : '';
     const initialService = initialServices.find(s => s.id === requestedService);
@@ -25,7 +25,7 @@ export default function BookingForm({ initialServices, requestedService, request
         setPhone(data.phone);
         setPhoneSaved(true);
     } }).catch(() => { }); }, [signedIn]);
-    useEffect(() => { fetch('/api/services').then(r => r.json()).then(data => { if (Array.isArray(data)) {
+    useEffect(() => { if (demoAvailabilityId) return; fetch('/api/services').then(r => r.json()).then(data => { if (Array.isArray(data)) {
         setServices(data);
         if (requestedService && data.some((s) => s.id === requestedService)) {
             setService(requestedService);
@@ -38,7 +38,7 @@ export default function BookingForm({ initialServices, requestedService, request
         setMessage('Não foi possível carregar os serviços.'); }).catch(() => { if (!initialServices.length)
         setMessage('Não foi possível carregar os serviços.'); }); }, [initialServices.length, requestedService]);
     useEffect(() => { if (!service)
-        return; let active = true; fetch(`/api/availability?service=${encodeURIComponent(service)}&month=${month}`).then(async (r) => { const data = await r.json(); if (!r.ok)
+        return; let active = true; fetch(`/api/availability?service=${encodeURIComponent(demoAvailabilityId || service)}&month=${month}`).then(async (r) => { const data = await r.json(); if (!r.ok)
         throw Error(data.error || 'Não foi possível carregar o calendário.'); return data; }).then(data => { if (active) {
         const open = data.dates || [];
         setOpenDates(open);
@@ -48,7 +48,7 @@ export default function BookingForm({ initialServices, requestedService, request
         setMessage(error instanceof Error ? error.message : 'Não foi possível carregar o calendário.'); }).finally(() => { if (active)
         setCalendarLoading(false); }); return () => { active = false; }; }, [service, month]);
     useEffect(() => { if (!service || !date)
-        return; let active = true; fetch(`/api/availability?service=${encodeURIComponent(service)}&date=${encodeURIComponent(date)}`).then(r => r.json()).then(data => { if (active) {
+        return; let active = true; fetch(`/api/availability?service=${encodeURIComponent(demoAvailabilityId || service)}&date=${encodeURIComponent(date)}`).then(r => r.json()).then(data => { if (active) {
         const available = data.times || [];
         setTimes(available);
         if (service === requestedService && date === initialDate) {
@@ -75,7 +75,7 @@ export default function BookingForm({ initialServices, requestedService, request
     maximum.setUTCFullYear(maximum.getUTCFullYear() + 1);
     const maxMonth = maximum.toISOString().slice(0, 7);
     function moveMonth(delta) { setOpenDates([]); setCalendarLoading(true); const target = new Date(Date.UTC(year, monthNumber - 1 + delta, 1)); setMonth(target.toISOString().slice(0, 7)); }
-    async function submit(e) { e.preventDefault(); setMessage(''); setLoading(true); try {
+    async function submit(e) { e.preventDefault(); setMessage(''); if (demoAvailabilityId) { setMessage('Esta é uma demonstração: nenhum agendamento foi salvo.'); return; } setLoading(true); try {
         const response = await fetch('/api/bookings', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ service, date, time, name, phone, payment_method: paymentMethod, acceptedLegal, legalVersion: '2026-09-26' }) });
         const result = await response.json();
         if (!response.ok)

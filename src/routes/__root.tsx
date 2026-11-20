@@ -163,5 +163,5 @@ function SiteLayout() {
   const brand = demoTheme ? { ...data.brand, theme: demoTheme, heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
-  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan}><div data-theme={theme}><Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
+  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme}><Outlet /><WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
