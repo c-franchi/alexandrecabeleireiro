@@ -103,3 +103,4 @@
   .demo-order-select { width:100%; }
   .demo-form-row { grid-template-columns:1fr; }
 }
+.admin-calendar-panel .admin-calendar-grid button.selected, .admin-calendar-panel .admin-calendar-grid button.selected * { color: var(--primary-foreground, #fff); }
