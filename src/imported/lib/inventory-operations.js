@@ -1,0 +1,1 @@
+export function parseMoneyCents(value){const clean=String(value).trim().replace(/\s/g,'').replace(/\./g,'').replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(clean))return null;const cents=Math.round(Number(clean)*100);return Number.isSafeInteger(cents)&&cents>=0?cents:null;}
