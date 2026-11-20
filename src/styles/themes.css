@@ -13,3 +13,5 @@
 
 :is([data-theme="estetica"],[data-theme="petshop"],[data-theme="saude"]) .site-shell .topbar,:is([data-theme="estetica"],[data-theme="petshop"],[data-theme="saude"]) .site-shell .topbar.is-scrolled{background:oklch(0.97 0.01 80/.96);border-bottom-color:oklch(0.2 0.01 80/.12)}
 :is([data-theme="estetica"],[data-theme="petshop"],[data-theme="saude"]) .topbar :is(nav>a:not(.pill),.brand-word,.brand-word small,summary){color:oklch(0.2 0.02 250)}
+:is([data-theme="estetica"],[data-theme="petshop"],[data-theme="saude"]) .mobile-menu>div{background:oklch(0.98 0.01 80);border-color:oklch(0.2 0.01 80/.15)}
+:is([data-theme="estetica"],[data-theme="petshop"],[data-theme="saude"]) .mobile-menu>div a:not(:last-child){color:oklch(0.2 0.02 250)}
