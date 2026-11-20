@@ -30,6 +30,7 @@ export default function DemoAdmin({ section }) {
     const data = new FormData(e.currentTarget), service = state.services.find(s => s.id === data.get('service'));
     if (!service) return;
     change({ type: 'booking-add', booking: { id: crypto.randomUUID(), name: String(data.get('name')).trim(), service: service.name, price_cents: service.price_cents || 9000, date: String(data.get('date')), time: String(data.get('time')), status: 'Confirmado' } });
+    const d = String(data.get('date')); setSelected(d); setMonth(d.slice(0, 7));
     e.currentTarget.reset();
   }
   function saveService(e) {
