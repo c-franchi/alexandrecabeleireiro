@@ -1,0 +1,6 @@
+import { ServiceIcon, serviceIconFor } from '@/imported/lib/service-icons';
+export default function ServiceThumbnail({ icon, name }) {
+    const kind = serviceIconFor(icon, name);
+    const illustrated = ['scissors', 'brush', 'womens_cut', 'eyebrow', 'henna', 'progressiva', 'highlights', 'straightening', 'botox', 'micropigmentation'].includes(kind);
+    return <span className="service-thumbnail" aria-hidden="true">{illustrated ? <img src={`/images/services/${kind}.webp`} alt="" width="80" height="80" loading="lazy"/> : <ServiceIcon icon={icon} name={name}/>}</span>;
+}
