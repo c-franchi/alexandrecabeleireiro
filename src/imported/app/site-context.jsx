@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useContext } from 'react';
 import { defaultBrand } from '@/imported/lib/brand';
-const Context = createContext({ brand: defaultBrand, modules: ['agenda', 'chat', 'portfolio'], plan: 'premium', demoTheme: /** @type {string|null} */ (null) });
-export function SiteProvider({ brand, modules, plan = 'premium', demoTheme = /** @type {string|null} */ (null), children }) { return <Context.Provider value={{ brand, modules, plan, demoTheme }}>{children}</Context.Provider>; }
+const Context = createContext({ brand: defaultBrand, modules: ['agenda', 'chat', 'portfolio'], plan: 'agenda', demoTheme: /** @type {string|null} */ (null) });
+export function SiteProvider({ brand, modules, plan = 'agenda', demoTheme = /** @type {string|null} */ (null), children }) { return <Context.Provider value={{ brand, modules, plan, demoTheme }}>{children}</Context.Provider>; }
 export const useSite = () => useContext(Context);
 export default function BrandLogo({ hero = false }) { const { brand, demoTheme } = useSite(); if(demoTheme&&!hero)return <span className="demo-brand"><img src={brand.logo} alt="" width={40} height={40}/><span>{brand.name}<small>{brand.tagline}</small></span></span>; const src = hero ? brand.heroLogo : brand.logo; return src ? <img src={src} alt={`${brand.name} — ${brand.tagline}`} width={hero ? 1714 : 1420} height={hero ? 918 : 180}/> : <span className="brand-word">{brand.name}<small>{brand.tagline}</small></span>; }

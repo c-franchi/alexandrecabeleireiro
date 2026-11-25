@@ -6,7 +6,7 @@ import { themeFor } from '@/imported/lib/themes';
 import { plans } from '@/imported/lib/plans';
 const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 export default function SetupPanel() {
-    const [brand, setBrand] = useState(null), [schedule, setSchedule] = useState({}), [plan, setPlan] = useState('premium'), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
+    const [brand, setBrand] = useState(null), [schedule, setSchedule] = useState({}), [plan, setPlan] = useState('agenda'), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
     useEffect(() => { Promise.all(['/api/admin/brand', '/api/admin/settings', '/api/admin/plan'].map(u => fetch(u).then(r => r.json()))).then(([b, s, p]) => { if (b.error || p.error) throw Error(); setBrand(b); setSchedule(s && !s.error ? s : {}); setPlan(p.plan); }).catch(() => setMessage('Não foi possível carregar as configurações.')); }, []);
     const field = (key, label, props = {}) => <label>{label}<input value={brand[key] ?? ''} onChange={e => setBrand({ ...brand, [key]: e.target.value })} {...props}/></label>;
     async function put(url, body) { const r = await fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const v = await r.json(); if (!r.ok) throw Error(v.error || 'Falha ao salvar.'); }
