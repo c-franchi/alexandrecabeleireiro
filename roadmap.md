@@ -5,6 +5,7 @@
 - [x] Preserve original public pages, branding, images and navigation.
 - [x] Move booking, customer and management data connections to Lovable Cloud.
 - [x] Preserve production services and document external setup blockers.
+- [x] Make `agenda` the initial plan for every fresh installation; verify code, database default and out-of-plan write rejection.
 - [x] Verify desktop, phone, login and a signed-in booking create/read flow and manager service/schedule writes.
 - [ ] Import original records and identities — blocked on D1 table/user exports.
 - [ ] Restore uploaded files — blocked on source R2 object export.
