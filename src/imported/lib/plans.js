@@ -7,10 +7,11 @@ export const plans = {
 };
 export function isPlan(value) { return planIds.includes(value); }
 export const sectionModules = { agendar: 'agenda', dashboard: 'agenda', agenda: 'agenda', servicos: 'agenda', chat: 'chat', portfolio: 'portfolio', financeiro: 'financeiro', loja: 'loja', estoque: 'estoque', insumos: 'insumos', usuarios: 'equipe' };
-export function canUse(plan, module) { return (plans[plan] || plans.premium).modules.includes(module); }
+export function canUse(plan, module) { return (plans[plan] || plans.agenda).modules.includes(module); }
 export function requiredPlanFor(section) { const m = sectionModules[section]; return m ? planIds.find(id => plans[id].modules.includes(m)) : 'agenda'; }
 export const upgradeUrl = 'https://agendaaipro.com.br/#planos';
-export const planFrom = (settings) => isPlan(settings?.plan) ? settings.plan : isPlan(settings?.installation_license?.plan) ? settings.installation_license.plan : 'premium';
+export const defaultPlan = 'agenda';
+export const planFrom = (settings) => isPlan(settings?.plan) ? settings.plan : isPlan(settings?.installation_license?.plan) ? settings.installation_license.plan : defaultPlan;
 export function canOpenSection(plan, section) { return !sectionModules[section] || canUse(plan, sectionModules[section]); }
 export function apiModule(path) {
     if (/^\/api\/admin\/users(?:\/|$)/.test(path))

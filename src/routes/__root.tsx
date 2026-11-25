@@ -172,7 +172,7 @@ function SiteLayout() {
     });
     return () => subscription.subscription.unsubscribe();
   }, [queryClient, router]);
-  const plan = data.plan === 'agenda' ? plans.agenda : data.plan === 'gestao' ? plans.gestao : plans.premium;
+  const plan = data.plan === 'gestao' ? plans.gestao : data.plan === 'premium' ? plans.premium : plans.agenda;
   const [demoTheme, setDemoTheme] = useState<string | null>(Route.useLoaderData().demoTheme);
   useEffect(() => { setDemoTheme(readDemoTheme()); }, []);
   useEffect(() => {

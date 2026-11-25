@@ -23,6 +23,13 @@ describe('plan modules', () => {
   });
   it('reads the plan setting first', () => {
     expect(planFrom({ plan: 'agenda', installation_license: { plan: 'premium' } })).toBe('agenda');
-    expect(planFrom({})).toBe('premium');
+    expect(planFrom({})).toBe('agenda');
+    expect(planFrom({ plan: 'gestao' })).toBe('gestao');
+    expect(planFrom({ plan: 'nada' })).toBe('agenda');
+  });
+  it('an unknown plan never unlocks paid modules', () => {
+    expect(canUse('nada', 'financeiro')).toBe(false);
+    expect(canUse('nada', 'insumos')).toBe(false);
+    expect(canUse('nada', 'agenda')).toBe(true);
   });
 });
