@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795840293991,
+      "tag": "0000_client_manager_and_platform_plan_security",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795840468516,
+      "tag": "0001_restore_remix_plan_module_guards",
+      "breakpoints": true
+    }
+  ]
 }

@@ -667,3 +667,9 @@
 .management-panel{min-width:0;overflow-wrap:anywhere}.management-panel h3{margin:1.5rem 0 .8rem}.management-tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.management-tabs button{min-height:44px;padding:.65rem .9rem;border:1px solid var(--border,var(--source-color-384));border-radius:12px}.management-tabs button[aria-pressed=true]{background:var(--source-color-385);color:var(--source-color-47)}.management-panel details{margin:1rem 0;padding:1rem;border:1px solid var(--source-color-386);border-radius:12px}.management-panel summary{min-height:44px;cursor:pointer;font-weight:600}.management-panel select,.management-panel input{max-width:100%;min-width:0}.management-panel .admin-list li>div{min-width:0;width:100%}.management-panel .admin-list p{overflow-wrap:anywhere}@media(max-width:640px){.management-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.management-tabs button{font-size:.85rem}.management-panel .admin-list li{flex-wrap:wrap}.management-panel details{padding:.75rem}.management-panel .finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Logos supplied for this installation retain their native proportions. */
+.nav-logo img.installation-header-logo{max-height:76px;object-position:left center}
+.hero-logo img.installation-hero-logo{width:min(100%,340px);max-height:340px;object-fit:contain}
+.service-thumbnail:not(:has(img)){color:var(--source-color-47)}
+@media(max-width:560px){.nav-logo img.installation-header-logo{max-height:66px}.hero-logo img.installation-hero-logo{width:min(100%,250px);max-height:250px}}

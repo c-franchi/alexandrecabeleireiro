@@ -1,4 +1,7 @@
 # Repository import
+- [ ] Configure Alexandre Cabeleireiro identity, supplied logos, nine services and opening hours.
+- [ ] Restrict plan changes to the verified platform account and verify client denial.
+- [ ] Provision manager access for the platform and client emails; verify and report any first-login requirements.
 - [x] Add isolated interactive management demos with niche data and verify local-only edits.
 - [x] Personalize home-screen installation identity and icons by demo theme and client brand; verify manifests and assets (device installation requires publication).
 - [x] Reposition the demo notice and improve mobile theme contrast; verify the simulated booking on phones.

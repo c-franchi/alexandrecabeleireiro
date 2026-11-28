@@ -1,5 +1,5 @@
 export const durationLabel = (minutes) => minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')} hs`;
-export const servicePriceLabel = (service) => service.price_variable ? 'Valor a combinar' : (service.price_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+export const servicePriceLabel = (service) => service.price_variable && !service.price_cents ? 'Valor a combinar' : `${service.price_variable ? 'A partir de ' : ''}${(service.price_cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`;
 export function validBlocks(blocks, duration) {
     if (!Array.isArray(blocks) || blocks.length < 1 || blocks.length > 32 || !Number.isInteger(duration) || duration < 15 || duration > 480)
         return false;

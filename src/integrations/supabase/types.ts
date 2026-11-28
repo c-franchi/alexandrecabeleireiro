@@ -921,6 +921,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_manage_plan: { Args: never; Returns: boolean }
       current_plan: { Args: never; Returns: string }
       has_role: {
         Args: {
