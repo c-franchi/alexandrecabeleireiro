@@ -1,7 +1,8 @@
 # Repository import
-- [ ] Configure Alexandre Cabeleireiro identity, supplied logos, nine services and opening hours.
-- [ ] Restrict plan changes to the verified platform account and verify client denial.
-- [ ] Provision manager access for the platform and client emails; verify and report any first-login requirements.
+- [x] Configure Alexandre Cabeleireiro identity, supplied logos, nine services and opening hours.
+- [x] Restrict plan changes to the verified platform account and verify client denial through the signed-in UI, API and direct data writes.
+- [x] Grant platform manager access and provision the client account by secure invitation.
+- [ ] Client completes the invitation and chooses a password — awaiting alexmouramark03@gmail.com; management activates only after email confirmation.
 - [x] Add isolated interactive management demos with niche data and verify local-only edits.
 - [x] Personalize home-screen installation identity and icons by demo theme and client brand; verify manifests and assets (device installation requires publication).
 - [x] Reposition the demo notice and improve mobile theme contrast; verify the simulated booking on phones.
@@ -10,7 +11,4 @@
 - [x] Preserve production services and document external setup blockers.
 - [x] Make `agenda` the initial plan for every fresh installation; verify code, database default and out-of-plan write rejection.
 - [x] Verify desktop, phone, login and a signed-in booking create/read flow and manager service/schedule writes.
-- [ ] Import original records and identities — blocked on D1 table/user exports.
-- [ ] Restore uploaded files — blocked on source R2 object export.
-- [ ] Verify email/push delivery and reminders — blocked on sender/recipient configuration and published domain/device/scheduler.
-- [ ] Verify original-user first login and ownership — blocked on identity exports.
+- [ ] Verify email/push delivery and reminders for this client — awaiting the deferred secrets, sender configuration and published domain/device/scheduler.
