@@ -26,6 +26,12 @@ export default function PushToggle({ owner = false }) {
         setIos(onIos);
         setStandalone(standaloneApp());
         setIosPushSupported(!onIos || iosVersionSupportsPush());
+        if ('serviceWorker' in navigator) {
+            void navigator.serviceWorker.getRegistration('/salon-push.js').then(async registration => {
+                const subscription = await registration?.pushManager.getSubscription();
+                if (subscription) { setActive(true); setConsented(true); }
+            }).catch(() => {});
+        }
     }, []);
     const needsInstall = ios && !standalone;
     const needsUpdate = ios && !iosPushSupported;
@@ -40,6 +46,7 @@ export default function PushToggle({ owner = false }) {
                 throw Error('No iPhone, adicione este site à Tela de Início pelo Safari e abra o aplicativo instalado antes de ativar as notificações.');
             if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window))
                 throw Error('Este navegador não oferece notificações push.');
+            if(window.self!==window.top||window.location.hostname.includes('id-preview--')||window.location.hostname==='localhost')throw Error('Ative as notificações no site publicado.');
             const response = await fetch('/api/push');
             if (!response.ok)
                 throw Error('Não foi possível consultar notificações. Entre na conta e tente novamente.');
@@ -52,13 +59,15 @@ export default function PushToggle({ owner = false }) {
             const consent = await fetch('/api/privacy-consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'push_opt_in', privacyVersion: '2026-09-26' }) });
             if (!consent.ok)
                 throw Error('Não foi possível registrar sua autorização. Tente novamente.');
-            if(window.self!==window.top||window.location.hostname.includes('id-preview--')||window.location.hostname==='localhost')throw Error('Ative as notificações no site publicado.');
             const worker = await navigator.serviceWorker.register('/salon-push.js');
+            await navigator.serviceWorker.ready;
             const binary = Uint8Array.from(atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
-            const subscription = await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: binary });
+            const subscription = await worker.pushManager.getSubscription() || await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: binary });
             const saved = await fetch('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(subscription) });
-            if (!saved.ok)
+            if (!saved.ok) {
+                await subscription.unsubscribe();
                 throw Error('Não foi possível salvar este dispositivo.');
+            }
             setActive(true);
             setStatus('Notificações ativadas neste dispositivo.');
         }
@@ -76,11 +85,12 @@ export default function PushToggle({ owner = false }) {
             return;
         setBusy(true);
         try {
-            const registration = await navigator.serviceWorker.ready;
-            const subscription = await registration.pushManager.getSubscription();
+            const registration = await navigator.serviceWorker.getRegistration('/salon-push.js');
+            const subscription = await registration?.pushManager.getSubscription();
             if (subscription) {
+                const removed = await fetch('/api/push', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
+                if (!removed.ok) throw Error('Não foi possível remover o dispositivo.');
                 await subscription.unsubscribe();
-                await fetch('/api/push', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
             }
             const consent = await fetch('/api/privacy-consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'push_opt_out', privacyVersion: '2026-09-26' }) });
             if (!consent.ok)

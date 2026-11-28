@@ -12,4 +12,7 @@
 - [x] Preserve production services and document external setup blockers.
 - [x] Make `agenda` the initial plan for every fresh installation; verify code, database default and out-of-plan write rejection.
 - [x] Verify desktop, phone, login and a signed-in booking create/read flow and manager service/schedule writes.
-- [ ] Verify email/push delivery and reminders for this client — awaiting the deferred secrets, sender configuration and published domain/device/scheduler.
+- [x] Prepare branded confirmations, booking changes, chat alerts and reminders by email and push; verify 46 tests, signed-in booking/create/read/reschedule/cancel, email layouts and preview push guard with fictitious data, then remove test rows.
+- [x] Configure the authenticated reminder callback every 15 minutes; its updated handler becomes live on publication.
+- [ ] Verify real email/push delivery for this client — awaiting the verified Resend sender, publication and device permission.
+- [ ] Customize account-verification and password-reset emails — awaiting a configured Lovable sender domain; standard account emails remain unchanged.

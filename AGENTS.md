@@ -34,7 +34,7 @@ use the editor.
 - Internal imported controls call validated TanStack server functions; ordinary data operations use the authenticated RLS client, and transactional privileged writes verify the caller before loading the server client.
 - Keep salon identities and access roles in Cloud; source identity exports require a verified server-side mapping before record ownership is linked.
 - Keep downloaded media in asset pointers; uploaded receipts and product pictures use private Cloud buckets because public buckets are disallowed by workspace policy.
-- Notification delivery stays in a server-only helper using fetch and Web Crypto; signed callbacks and scheduler routes verify their caller before privileged access.
+- Notification delivery stays in a server-only helper using direct Resend fetch and Web Crypto; shared React Email templates render operational messages, signed callbacks verify their caller, and reminder schedules use managed cron authentication. Lock-screen alerts omit customer and appointment details to protect privacy.
 - Manage one-off closures in Gestão → Agenda and recurring opening hours in Configurações; these controls update live availability without changing booking logic.
 - Business identity (name, contacts, address, hours, images) comes from `src/imported/config/brand.json` merged with the `installation_brand` setting, so each new client is configured in one place without code changes.
 - The active plan lives in the `plan` setting; database triggers reject out-of-plan module writes, while settings RLS protects both plan and license writes and the server checks the verified platform identity, so clients cannot self-upgrade.
