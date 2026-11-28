@@ -181,7 +181,7 @@ function SiteLayout() {
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
   }, [demoTheme]);
-  const brand = demoTheme ? { ...data.brand, name: demoNames[demoTheme], theme: demoTheme, logo: pwaIdentity(data.brand, demoTheme).icon, heroLogo: '', heroImage: '' } : data.brand;
+  const brand = demoTheme ? { ...data.brand, name: demoNames[demoTheme], theme: demoTheme, yearsExperience: 0, logo: pwaIdentity(data.brand, demoTheme).icon, heroLogo: '', heroImage: '' } : data.brand;
   const theme = themeFor(brand);
   useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
   useEffect(() => {

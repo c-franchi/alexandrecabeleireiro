@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import installation from '@/imported/config/installation.json';
+import brand from '@/imported/config/brand.json';
 import {availableTimes, servicePriceLabel, occupiedSlotsFor} from '@/imported/lib/booking';
 import {canManagePlan} from '@/lib/platform-policy';
 
@@ -23,6 +24,7 @@ describe('client installation', () => {
     });
   }
   it('starts on Agenda', () => expect(installation.plan).toBe('agenda'));
+  it('presents 26 years of experience', () => expect(brand.yearsExperience).toBe(26));
   it('opens Monday through Saturday 08:00 to 19:00, without a midday closure', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-28T04:30:00Z'));
     for (const date of ['2026-11-30','2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05']) {
