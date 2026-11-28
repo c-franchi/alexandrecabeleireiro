@@ -14,5 +14,6 @@
 - [x] Verify desktop, phone, login and a signed-in booking create/read flow and manager service/schedule writes.
 - [x] Prepare branded confirmations, booking changes, chat alerts and reminders by email and push; verify 46 tests, signed-in booking/create/read/reschedule/cancel, email layouts and preview push guard with fictitious data, then remove test rows.
 - [x] Configure the authenticated reminder callback every 15 minutes; its updated handler becomes live on publication.
-- [ ] Verify real email/push delivery for this client — awaiting the verified Resend sender, publication and device permission.
+- [x] Configure contato@alexandrecabeleireiro.com.br as the operational sender and Alexandrecabeleireirosite@gmail.com for professional alerts and replies; confirm saved settings.
+- [ ] Verify real email/push delivery for this client — Resend rejected the sender test with 403 because alexandrecabeleireiro.com.br is not verified; awaiting domain verification, publication and device permission.
 - [ ] Customize account-verification and password-reset emails — awaiting a configured Lovable sender domain; standard account emails remain unchanged.
