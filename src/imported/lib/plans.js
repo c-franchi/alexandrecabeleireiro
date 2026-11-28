@@ -14,7 +14,7 @@ export const defaultPlan = 'agenda';
 export const planFrom = (settings) => isPlan(settings?.plan) ? settings.plan : isPlan(settings?.installation_license?.plan) ? settings.installation_license.plan : defaultPlan;
 export function canOpenSection(plan, section) { return !sectionModules[section] || canUse(plan, sectionModules[section]); }
 export function apiModule(path) {
-    if (/^\/api\/admin\/users(?:\/|$)/.test(path))
+    if (/^\/api\/admin\/(?:users|professionals)(?:\/|$)/.test(path))
         return 'equipe';
     if (/^\/api\/admin\/supplies(?:\/|$)/.test(path))
         return 'insumos';

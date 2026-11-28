@@ -15,6 +15,13 @@
       "when": 1795840468516,
       "tag": "0001_restore_remix_plan_module_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795901192061,
+      "tag": "0002_independent_professionals",
+      "breakpoints": true
     }
   ]
 }

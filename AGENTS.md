@@ -44,3 +44,5 @@ use the editor.
 - Install identity is produced by one shared manifest builder from public brand settings or validated demo theme, with per-niche asset icons; keep normal installed-app identity/start URL stable and do not add offline caching.
 
 - Keep installation bootstrap data in a declarative configuration consumed only by provisioning and tests; never seed services or settings on page load.
+- Independent professionals live in `public.professionals`; services, bookings, booked and blocked slots carry `professional_id` (all-zero UUID = the salon itself), and RLS plus `salon_can_manage` keep each agenda and client list visible only to its owner, because extra professionals must be fully separate from the salon admin.
+- Professional pages resolve from `<slug>.<siteUrl host>` or a stored `custom_domain` via `professional-host.js`; their management uses `/api/pro/*` and the shared agenda widgets through the `ApiBase` context, so they never reach salon-only endpoints.

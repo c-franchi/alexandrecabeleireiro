@@ -17,16 +17,19 @@ export type Database = {
       blocked_slots: {
         Row: {
           date: string
+          professional_id: string
           reason: string | null
           slot: string
         }
         Insert: {
           date: string
+          professional_id?: string
           reason?: string | null
           slot: string
         }
         Update: {
           date?: string
+          professional_id?: string
           reason?: string | null
           slot?: string
         }
@@ -36,16 +39,19 @@ export type Database = {
         Row: {
           booking_id: string
           date: string
+          professional_id: string
           slot: string
         }
         Insert: {
           booking_id: string
           date: string
+          professional_id?: string
           slot: string
         }
         Update: {
           booking_id?: string
           date?: string
+          professional_id?: string
           slot?: string
         }
         Relationships: [
@@ -70,6 +76,7 @@ export type Database = {
           phone: string
           price_cents: number
           price_variable: number
+          professional_id: string
           receipt_key: string | null
           service_id: string
           status: string
@@ -87,6 +94,7 @@ export type Database = {
           phone: string
           price_cents?: number
           price_variable?: number
+          professional_id?: string
           receipt_key?: string | null
           service_id: string
           status?: string
@@ -104,6 +112,7 @@ export type Database = {
           phone?: string
           price_cents?: number
           price_variable?: number
+          professional_id?: string
           receipt_key?: string | null
           service_id?: string
           status?: string
@@ -570,6 +579,48 @@ export type Database = {
         }
         Relationships: []
       }
+      professionals: {
+        Row: {
+          active: boolean
+          bio: string
+          created_at: string
+          custom_domain: string | null
+          id: string
+          invite_email: string
+          name: string
+          schedule: Json
+          slug: string
+          user_id: string | null
+          whatsapp: string
+        }
+        Insert: {
+          active?: boolean
+          bio?: string
+          created_at?: string
+          custom_domain?: string | null
+          id?: string
+          invite_email: string
+          name: string
+          schedule?: Json
+          slug: string
+          user_id?: string | null
+          whatsapp?: string
+        }
+        Update: {
+          active?: boolean
+          bio?: string
+          created_at?: string
+          custom_domain?: string | null
+          id?: string
+          invite_email?: string
+          name?: string
+          schedule?: Json
+          slug?: string
+          user_id?: string | null
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
@@ -725,6 +776,7 @@ export type Database = {
           name: string
           price_cents: number
           price_variable: number
+          professional_id: string
         }
         Insert: {
           active?: number
@@ -737,6 +789,7 @@ export type Database = {
           name: string
           price_cents: number
           price_variable?: number
+          professional_id?: string
         }
         Update: {
           active?: number
@@ -749,6 +802,7 @@ export type Database = {
           name?: string
           price_cents?: number
           price_variable?: number
+          professional_id?: string
         }
         Relationships: []
       }
@@ -930,15 +984,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_professional_id: { Args: never; Returns: string }
       plan_allows: { Args: { _module: string }; Returns: boolean }
       salon_block_interval: {
         Args: {
           _date: string
           _old?: string[]
+          _pid?: string
           _slots: string[]
           _user: string
         }
         Returns: undefined
+      }
+      salon_can_manage: {
+        Args: { _pid: string; _user: string }
+        Returns: boolean
       }
       salon_cancel: { Args: { _id: string }; Returns: undefined }
       salon_change_booking: {
@@ -991,7 +1051,7 @@ export type Database = {
         Returns: undefined
       }
       salon_occupancy: {
-        Args: { _date: string }
+        Args: { _date: string; _pid?: string }
         Returns: {
           slot: string
         }[]
@@ -999,18 +1059,6 @@ export type Database = {
       salon_order_update: {
         Args: { _id: string; _payment: string; _status: string; _user: string }
         Returns: undefined
-      }
-      salon_reserve: {
-        Args: {
-          _date: string
-          _method: string
-          _name: string
-          _phone: string
-          _service: string
-          _slots: string[]
-          _time: string
-        }
-        Returns: string
       }
       salon_supply_action: {
         Args: { _body: Json; _user: string }

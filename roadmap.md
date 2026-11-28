@@ -19,3 +19,5 @@
 - [x] Confirm this client's contracted plan — the platform owner chose to keep Premium for Alexandre Cabeleireiro on 2026-11-28 (all modules open); the fresh-installation default stays agenda.
 - [ ] Publish so the live site carries the latest changes — the live build still lacks the 26-years text and the branded email/reminder handler.
 - [ ] Customize account-verification and password-reset emails — no Lovable email domain is configured yet, so these still come from the default sender; the project's own domain is available if the client wants branded account emails.
+- [x] Independent professionals: own page (subdomain or own domain), services, hours, agenda and clients, managed from Equipe; none active yet. Verified public page and per-professional availability with a temporary test record (removed).
+- [ ] Connect each new professional's subdomain in the project's domain settings when one is activated — waits on the first real professional.

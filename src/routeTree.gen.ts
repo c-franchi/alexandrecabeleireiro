@@ -15,9 +15,11 @@ import { Route as AgendarRouteImport } from './routes/agendar'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ClienteRouteImport } from './routes/cliente'
 import { Route as LojaRouteImport } from './routes/loja'
+import { Route as MinhaAgendaRouteImport } from './routes/minha-agenda'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
 import { Route as TermosDeServicoRouteImport } from './routes/termos-de-servico'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
+import { Route as ProfissionalSlugRouteImport } from './routes/profissional.$slug'
 import { Route as ApiPublicManifestRouteImport } from './routes/api/public/manifest'
 import { Route as ApiPublicJobsRemindersRouteImport } from './routes/api/public/jobs.reminders'
 import { Route as ApiPublicWebhooksResendRouteImport } from './routes/api/public/webhooks.resend'
@@ -52,6 +54,11 @@ const LojaRoute = LojaRouteImport.update({
   path: '/loja',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MinhaAgendaRoute = MinhaAgendaRouteImport.update({
+  id: '/minha-agenda',
+  path: '/minha-agenda',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   id: '/politica-de-privacidade',
   path: '/politica-de-privacidade',
@@ -66,6 +73,11 @@ const AdminSectionRoute = AdminSectionRouteImport.update({
   id: '/$section',
   path: '/$section',
   getParentRoute: () => AdminRoute,
+} as any)
+const ProfissionalSlugRoute = ProfissionalSlugRouteImport.update({
+  id: '/profissional/$slug',
+  path: '/profissional/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicManifestRoute = ApiPublicManifestRouteImport.update({
   id: '/api/public/manifest',
@@ -90,9 +102,11 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/cliente': typeof ClienteRoute
   '/loja': typeof LojaRoute
+  '/minha-agenda': typeof MinhaAgendaRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/profissional/$slug': typeof ProfissionalSlugRoute
   '/api/public/manifest': typeof ApiPublicManifestRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
   '/api/public/webhooks/resend': typeof ApiPublicWebhooksResendRoute
@@ -104,9 +118,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/cliente': typeof ClienteRoute
   '/loja': typeof LojaRoute
+  '/minha-agenda': typeof MinhaAgendaRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/profissional/$slug': typeof ProfissionalSlugRoute
   '/api/public/manifest': typeof ApiPublicManifestRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
   '/api/public/webhooks/resend': typeof ApiPublicWebhooksResendRoute
@@ -119,9 +135,11 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/cliente': typeof ClienteRoute
   '/loja': typeof LojaRoute
+  '/minha-agenda': typeof MinhaAgendaRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
+  '/profissional/$slug': typeof ProfissionalSlugRoute
   '/api/public/manifest': typeof ApiPublicManifestRoute
   '/api/public/jobs/reminders': typeof ApiPublicJobsRemindersRoute
   '/api/public/webhooks/resend': typeof ApiPublicWebhooksResendRoute
@@ -135,9 +153,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cliente'
     | '/loja'
+    | '/minha-agenda'
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/admin/$section'
+    | '/profissional/$slug'
     | '/api/public/manifest'
     | '/api/public/jobs/reminders'
     | '/api/public/webhooks/resend'
@@ -149,9 +169,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cliente'
     | '/loja'
+    | '/minha-agenda'
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/admin/$section'
+    | '/profissional/$slug'
     | '/api/public/manifest'
     | '/api/public/jobs/reminders'
     | '/api/public/webhooks/resend'
@@ -163,9 +185,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/cliente'
     | '/loja'
+    | '/minha-agenda'
     | '/politica-de-privacidade'
     | '/termos-de-servico'
     | '/admin/$section'
+    | '/profissional/$slug'
     | '/api/public/manifest'
     | '/api/public/jobs/reminders'
     | '/api/public/webhooks/resend'
@@ -178,8 +202,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ClienteRoute: typeof ClienteRoute
   LojaRoute: typeof LojaRoute
+  MinhaAgendaRoute: typeof MinhaAgendaRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
   TermosDeServicoRoute: typeof TermosDeServicoRoute
+  ProfissionalSlugRoute: typeof ProfissionalSlugRoute
   ApiPublicManifestRoute: typeof ApiPublicManifestRoute
   ApiPublicJobsRemindersRoute: typeof ApiPublicJobsRemindersRoute
   ApiPublicWebhooksResendRoute: typeof ApiPublicWebhooksResendRoute
@@ -229,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LojaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/minha-agenda': {
+      id: '/minha-agenda'
+      path: '/minha-agenda'
+      fullPath: '/minha-agenda'
+      preLoaderRoute: typeof MinhaAgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/politica-de-privacidade': {
       id: '/politica-de-privacidade'
       path: '/politica-de-privacidade'
@@ -249,6 +282,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/$section'
       preLoaderRoute: typeof AdminSectionRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/profissional/$slug': {
+      id: '/profissional/$slug'
+      path: '/profissional/$slug'
+      fullPath: '/profissional/$slug'
+      preLoaderRoute: typeof ProfissionalSlugRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/manifest': {
       id: '/api/public/manifest'
@@ -291,8 +331,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ClienteRoute: ClienteRoute,
   LojaRoute: LojaRoute,
+  MinhaAgendaRoute: MinhaAgendaRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
   TermosDeServicoRoute: TermosDeServicoRoute,
+  ProfissionalSlugRoute: ProfissionalSlugRoute,
   ApiPublicManifestRoute: ApiPublicManifestRoute,
   ApiPublicJobsRemindersRoute: ApiPublicJobsRemindersRoute,
   ApiPublicWebhooksResendRoute: ApiPublicWebhooksResendRoute,
