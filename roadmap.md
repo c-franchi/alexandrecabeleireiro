@@ -1,4 +1,5 @@
 # Repository import
+- [x] Move the square logo to the footer, restore coloring service illustrations and verify plan request behavior.
 - [x] Configure Alexandre Cabeleireiro identity, supplied logos, nine services and opening hours.
 - [x] Restrict plan changes to the verified platform account and verify client denial through the signed-in UI, API and direct data writes.
 - [x] Grant platform manager access and provision the client account by secure invitation.

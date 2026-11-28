@@ -669,6 +669,7 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Logos supplied for this installation retain their native proportions. */
+.installation-footer-logo{display:block;width:180px;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;margin-bottom:16px}
 .nav-logo img.installation-header-logo{max-height:76px;object-position:left center}
 .hero-logo img.installation-hero-logo{width:min(100%,340px);max-height:340px;object-fit:contain}
 .service-thumbnail:not(:has(img)){color:var(--source-color-47)}
