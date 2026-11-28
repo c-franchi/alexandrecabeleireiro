@@ -15,5 +15,6 @@
 - [x] Prepare branded confirmations, booking changes, chat alerts and reminders by email and push; verify 46 tests, signed-in booking/create/read/reschedule/cancel, email layouts and preview push guard with fictitious data, then remove test rows.
 - [x] Configure the authenticated reminder callback every 15 minutes; its updated handler becomes live on publication.
 - [x] Configure contato@alexandrecabeleireiro.com.br as the operational sender and Alexandrecabeleireirosite@gmail.com for professional alerts and replies; confirm saved settings.
-- [ ] Verify real email/push delivery for this client — Resend rejected the sender test with 403 because alexandrecabeleireiro.com.br is not verified; awaiting domain verification, publication and device permission.
-- [ ] Customize account-verification and password-reset emails — awaiting a configured Lovable sender domain; standard account emails remain unchanged.
+- [x] Verify real email delivery after domain verification — the alert job sent through Resend with status SENT (provider id 01a223ec) to Alexandrecabeleireirosite@gmail.com, no provider error; test entry deleted and all test data back to zero. Push still needs each device to allow notifications on the published site.
+- [ ] Publish so the live site carries the latest changes — the live build still lacks the 26-years text and the branded email/reminder handler.
+- [ ] Customize account-verification and password-reset emails — no Lovable email domain is configured yet, so these still come from the default sender; the project's own domain is available if the client wants branded account emails.
