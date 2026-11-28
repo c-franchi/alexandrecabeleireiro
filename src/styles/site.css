@@ -674,3 +674,5 @@
 .hero-logo img.installation-hero-logo{width:min(100%,340px);max-height:340px;object-fit:contain}
 .service-thumbnail:not(:has(img)){color:var(--source-color-47)}
 @media(max-width:560px){.nav-logo img.installation-header-logo{max-height:66px}.hero-logo img.installation-hero-logo{width:min(100%,250px);max-height:250px}}
+.account-hint{margin:8px 0 0;text-align:center;font-size:13px;line-height:1.45;color:var(--source-color-262)}
+.google-login{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}.google-login .auth-provider-buttons{display:grid;width:100%}.google-login .auth-provider-buttons>button{width:100%;min-height:48px}.google-login .error,.google-login .account-hint{text-align:center;margin:0}
