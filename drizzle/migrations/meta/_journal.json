@@ -1,55 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1795198545237,
-      "tag": "0000_import_salon_schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1795198608439,
-      "tag": "0001_salon_transaction_boundaries",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1795199080407,
-      "tag": "0002_salon_checkout_storage",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1795199211591,
-      "tag": "0003_salon_materials_transactions",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1795205151044,
-      "tag": "0004_plan_enforcement",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1795206526444,
-      "tag": "0005_owner_admin_grant",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1795630149962,
-      "tag": "0006_default_plan_agenda",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }

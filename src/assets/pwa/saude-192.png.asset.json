@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "8bbb0e72-d7d2-4192-89c4-d891041f5c80",
-  "project_id": "2fa23d07-9ff9-46c8-8e18-f040cad8115b",
-  "url": "/__l5e/assets-v1/8bbb0e72-d7d2-4192-89c4-d891041f5c80/saude-192.png",
-  "r2_key": "a/v1/2fa23d07-9ff9-46c8-8e18-f040cad8115b/8bbb0e72-d7d2-4192-89c4-d891041f5c80/saude-192.png",
-  "original_filename": "saude-192.png",
-  "size": 35543,
   "content_type": "image/png",
-  "created_at": "2026-11-20T22:55:40Z"
+  "created_at": "2026-11-20T22:55:40Z",
+  "original_filename": "saude-192.png",
+  "project_id": "50fccf2e-8c13-4f84-bd47-01e39d287261",
+  "r2_key": "a/v1/50fccf2e-8c13-4f84-bd47-01e39d287261/8bbb0e72-d7d2-4192-89c4-d891041f5c80/saude-192.png",
+  "size": 35543,
+  "url": "/__l5e/assets-v1/8bbb0e72-d7d2-4192-89c4-d891041f5c80/saude-192.png",
+  "version": 1
 }

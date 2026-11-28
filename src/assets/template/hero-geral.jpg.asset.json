@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "26977a49-f57b-45ea-aaa7-343391f79f78",
-  "project_id": "2fa23d07-9ff9-46c8-8e18-f040cad8115b",
-  "url": "/__l5e/assets-v1/26977a49-f57b-45ea-aaa7-343391f79f78/hero-geral.jpg",
-  "r2_key": "a/v1/2fa23d07-9ff9-46c8-8e18-f040cad8115b/26977a49-f57b-45ea-aaa7-343391f79f78/hero-geral.jpg",
-  "original_filename": "hero-geral.jpg",
-  "size": 258706,
   "content_type": "image/jpeg",
-  "created_at": "2026-11-20T20:06:33Z"
+  "created_at": "2026-11-20T20:06:33Z",
+  "original_filename": "hero-geral.jpg",
+  "project_id": "50fccf2e-8c13-4f84-bd47-01e39d287261",
+  "r2_key": "a/v1/50fccf2e-8c13-4f84-bd47-01e39d287261/26977a49-f57b-45ea-aaa7-343391f79f78/hero-geral.jpg",
+  "size": 258706,
+  "url": "/__l5e/assets-v1/26977a49-f57b-45ea-aaa7-343391f79f78/hero-geral.jpg",
+  "version": 1
 }

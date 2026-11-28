@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "da3b7aa0-9d37-4f6e-bad6-5645fccab310",
-  "project_id": "2fa23d07-9ff9-46c8-8e18-f040cad8115b",
-  "url": "/__l5e/assets-v1/da3b7aa0-9d37-4f6e-bad6-5645fccab310/svc-barber-3.webp",
-  "r2_key": "a/v1/2fa23d07-9ff9-46c8-8e18-f040cad8115b/da3b7aa0-9d37-4f6e-bad6-5645fccab310/svc-barber-3.webp",
-  "original_filename": "svc-barber-3.webp",
-  "size": 11642,
   "content_type": "image/webp",
-  "created_at": "2026-11-20T22:02:10Z"
+  "created_at": "2026-11-20T22:02:10Z",
+  "original_filename": "svc-barber-3.webp",
+  "project_id": "50fccf2e-8c13-4f84-bd47-01e39d287261",
+  "r2_key": "a/v1/50fccf2e-8c13-4f84-bd47-01e39d287261/da3b7aa0-9d37-4f6e-bad6-5645fccab310/svc-barber-3.webp",
+  "size": 11642,
+  "url": "/__l5e/assets-v1/da3b7aa0-9d37-4f6e-bad6-5645fccab310/svc-barber-3.webp",
+  "version": 1
 }
