@@ -51,3 +51,4 @@ use the editor.
 - Sitemap URLs derive from required per-route staticData.sitemap decisions; exclude private/API/auth routes and omit professional alias paths because professionals use separate hosts, so no tenant data queries or duplicate professional pages enter the main-site sitemap.
 
 - Installation icons use optional brand.appIcons square renditions independently of header logos; preserve installed identity/start URL and niche demo icons when changing artwork.
+- Service examples replace only legacy generic placeholders in presentation, retaining custom examples and niche demos; all service selectors and lists share ServiceThumbnail so artwork remains consistent without changing service records.

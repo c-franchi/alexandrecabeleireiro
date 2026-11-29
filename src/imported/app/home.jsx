@@ -12,10 +12,19 @@ import { canUse } from '@/imported/lib/plans';
 import { heroFor } from '@/imported/lib/themes';
 import { demoServices } from '@/imported/lib/demo-theme';
 import { Button } from '@/components/ui/button';
+import masculineExample from '@/assets/examples/corte-masculino.webp.asset.json';
+import blowoutExample from '@/assets/examples/corte-escova.webp.asset.json';
+import highlightsExample from '@/assets/examples/luzes.webp.asset.json';
+const personalizedExamples = [
+    { image: masculineExample.url, title: 'Corte Masculino' },
+    { image: blowoutExample.url, title: 'Corte e Escova' },
+    { image: highlightsExample.url, title: 'Luzes' },
+];
+const placeholderExamples = ['Estação de atendimento', 'Ambiente acolhedor', 'Produtos selecionados'];
 export default function Home() {
     const { data } = useSuspenseQuery(siteQuery);
     const { brand, demoTheme } = useSite();
-    const works = demoTheme ? demoServices(demoTheme).slice(0, 3).map(s => ({ image: s.image, title: s.name })) : brand.examples, services = demoTheme ? demoServices(demoTheme) : data.services, products = data.products, portfolio = data.portfolio, profile = brand, hasStore = canUse(data.plan, 'loja');
+    const works = demoTheme ? demoServices(demoTheme).slice(0, 3).map(s => ({ image: s.image, title: s.name })) : brand.examples.map(example => { const index = placeholderExamples.indexOf(example.title); return index >= 0 ? personalizedExamples[index] : example; }), services = demoTheme ? demoServices(demoTheme) : data.services, products = data.products, portfolio = data.portfolio, profile = brand, hasStore = canUse(data.plan, 'loja');
     return <div className={`site-shell${!demoTheme ? ' installation-home' : ''}`}>
     <SiteHeader />
     <main>
