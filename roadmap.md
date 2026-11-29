@@ -1,4 +1,7 @@
 # Repository import
+- [x] Update portfolio categories to service selection with an optional custom category; verified both choices in signed-in controls with a temporary account, without saving photos.
+- [x] Replace the main photo with the supplied portrait and improve footer layout/social icons on desktop and mobile; only WhatsApp is visible because Instagram/Facebook links are not available yet.
+- [x] Inspect service processing intervals: supported in Serviços → Editar → Períodos de espera, but all nine active services currently have no free intervals; booking rules unchanged and five existing tests passed.
 - [x] Move the square logo to the footer, restore coloring service illustrations and verify plan request behavior.
 - [x] Configure Alexandre Cabeleireiro identity, supplied logos, nine services and opening hours.
 - [x] Restrict plan changes to the verified platform account and verify client denial through the signed-in UI, API and direct data writes.

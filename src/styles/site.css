@@ -678,3 +678,32 @@
 .google-login{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px;width:100%}.google-login .auth-provider-buttons{display:grid;width:100%}.google-login .auth-provider-buttons>button{width:100%;min-height:48px}.google-login .error,.google-login .account-hint{text-align:center;margin:0}
 main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-display,inherit);font-size:20px;font-weight:700;color:inherit;text-decoration:none}.pro-bio{white-space:pre-line}.pro-whatsapp{display:inline-flex;gap:8px;align-items:center;margin-top:12px}
 .pro-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 20px}.pro-hours{display:grid;gap:8px;border:0;padding:0;margin:0}.pro-hour-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}.pro-slug{display:flex;align-items:center;gap:6px}.pro-slug input{flex:1;min-width:0}.pro-slug span{white-space:nowrap;opacity:.75;font-size:14px}.pro-admin-list{list-style:none;padding:0;display:grid;gap:14px;margin:18px 0}.pro-admin-list li{display:grid;gap:10px;padding:14px;border:1px solid var(--source-color-257);border-radius:10px}.pro-admin-list li>div:first-child{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}.pro-status{font-weight:700;opacity:.7}.pro-status.on{opacity:1;color:var(--source-color-245)}.pro-domain{display:grid;gap:8px}.pro-admin-note{font-size:14px}
+
+/* Photo framing and footer use the existing black-and-gold palette. */
+.installation-home .hero{min-height:min(760px,calc(100svh - 64px))}
+.installation-home .hero-photo{background-position:center top}
+.installation-home .hero-content{padding-bottom:65px}
+.installation-home .hero h1{max-width:570px;font-size:68px;line-height:1.08;letter-spacing:0}
+.installation-home .hero-highlights{max-width:520px}
+.salon-footer{padding:44px 0 24px}
+.salon-footer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:start}
+.salon-footer-brand{display:flex;align-items:center;gap:20px;min-width:0}
+.salon-footer-brand .installation-footer-logo{width:130px;flex:none;margin:0}
+.salon-footer-brand strong{font-size:18px;line-height:1.4}
+.salon-footer-brand p{color:var(--source-color-8);margin:6px 0 0;font-size:14px}
+.salon-footer h2{font-size:16px;color:var(--source-color-4);margin:0 0 18px}
+.salon-footer-contact>p{display:flex;align-items:flex-start;gap:10px;color:var(--source-color-8);font-size:14px;margin:0 0 14px}
+.salon-footer svg{flex:none;color:var(--source-color-4)}
+.salon-footer-contact>p svg{margin-top:2px}
+.salon-footer-socials{display:flex;gap:10px;margin-top:20px}
+.salon-footer-socials a{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--source-color-10);border-radius:6px}
+.salon-footer-socials a:hover,.salon-footer-socials a:focus-visible{background:var(--source-color-4);outline-offset:3px}
+.salon-footer-socials a:hover svg,.salon-footer-socials a:focus-visible svg{color:var(--source-color-1)}
+.salon-footer-links{display:grid;gap:4px}
+.salon-footer-links h2{margin-bottom:10px}
+.salon-footer-links>a{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.salon-footer-links>a:hover{color:var(--source-color-4)}
+.salon-footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--source-color-10);margin-top:32px;padding-top:20px;font-size:12px;color:var(--source-color-8)}
+.salon-footer-bottom .footer-credit{white-space:normal}
+@media(max-width:1000px){.salon-footer-grid{grid-template-columns:1fr 1fr}.salon-footer-brand{grid-column:1/-1}.installation-home .hero h1{font-size:56px;max-width:440px}}
+@media(max-width:600px){.site-shell.installation-home .hero{min-height:0}.site-shell.installation-home .hero-photo{background-size:auto 280px;background-repeat:no-repeat;background-position:65% 72px;background-color:var(--source-color-1)}.site-shell.installation-home .hero-shade{background:linear-gradient(0deg,var(--source-color-1) 48%,transparent 68%)}.site-shell.installation-home .hero-content{padding-top:350px;padding-bottom:38px}.site-shell.installation-home .hero h1{font-size:40px;max-width:100%}.salon-footer-grid{grid-template-columns:1fr;gap:28px}.salon-footer-brand{grid-column:auto;gap:18px}.salon-footer-brand .installation-footer-logo{width:110px}.salon-footer-bottom{align-items:flex-start;flex-direction:column;gap:8px}.salon-footer h2{margin-bottom:14px}}
