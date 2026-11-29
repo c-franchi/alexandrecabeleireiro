@@ -10,7 +10,7 @@ export async function apiFetch(input,options={}){
  if(!path.startsWith('/api/'))return globalThis.fetch(input,options);
  try{
  if(path==='/api/auth/csrf')return response({token:'cloud-session'});
- if(path==='/api/auth/logout'){await supabase.auth.signOut();return response({ok:true});}
+ if(path==='/api/auth/logout'){const out=await supabase.auth.signOut();if(out.error)await supabase.auth.signOut({scope:'local'});return response({ok:true});}
  if(path==='/api/auth/me'){const {data}=await supabase.auth.getUser();return response(data.user?{sub:data.user.id,email:data.user.email,name:data.user.user_metadata?.['name']||data.user.user_metadata?.['full_name']||''}:null);}
  if(path==='/api/auth/password'){
   const body=await encodeBody(options.body);
