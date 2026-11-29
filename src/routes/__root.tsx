@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider, useSuspenseQuery } from "@tanstack/react-query";
 import {
   Outlet,
+  ClientOnly,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -27,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { pwaIdentity } from '@/imported/lib/pwa-identity';
 import { demoNames } from '@/imported/lib/demo-admin';
 import { DemoAdminProvider } from '@/imported/app/admin/demo-state';
+import ProfileCompletionGate from '@/imported/app/profile-completion-gate';
 
 function NotFoundComponent() {
   return (
@@ -192,7 +194,7 @@ function SiteLayout() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
   }, [data.brand, demoTheme]);
-  const pages = <Outlet />;
+  const pages = demoTheme ? <Outlet /> : <ClientOnly fallback={<Outlet />}><ProfileCompletionGate><Outlet /></ProfileCompletionGate></ClientOnly>;
   return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
 
