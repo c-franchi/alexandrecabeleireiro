@@ -53,3 +53,4 @@ use the editor.
 - Installation icons use optional brand.appIcons square renditions independently of header logos; preserve installed identity/start URL and niche demo icons when changing artwork.
 - Service examples replace only legacy generic placeholders in presentation, retaining custom examples and niche demos; all service selectors and lists share ServiceThumbnail so artwork remains consistent without changing service records.
 - Real signed-in accounts must complete their own profile before operational access; the shared root gate and authenticated dispatcher use the same validator, while demos and password recovery remain separate.
+- Operational email logos use a flattened PNG rendition when the configured logo matches its source; preserve custom brand logos so email compatibility does not override installation identity.

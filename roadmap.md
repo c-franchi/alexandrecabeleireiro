@@ -34,3 +34,4 @@
 - [x] Exemplos de serviços viram carrossel com cinco fotos (corte masculino, corte e escova, luzes, escova, progressiva); verificado no celular, no computador e na demonstração; 64 testes passaram, sem publicação.
 - [x] Calendário mais rápido, Sair confiável no celular, cartão de avaliação Google após atendimento (link real pendente).
 - [x] Exigir nome e telefone com DDD no primeiro acesso real; bloquear operações até salvar, preservar demonstrações e recuperação de senha; testado no celular com conta fictícia, perfil de teste removido e 69 testes aprovados; sem publicação.
+- [x] Ajustar logo dos emails operacionais para PNG com fundo uniforme, maior e centralizada; confirmar destinatário original do convite administrativo.

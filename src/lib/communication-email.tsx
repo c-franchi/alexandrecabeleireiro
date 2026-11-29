@@ -1,6 +1,8 @@
 import React from 'react';
 import {Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text} from '@react-email/components';
 import {render} from '@react-email/render';
+import originalLogo from '@/assets/alexandre-logo-wide.png.asset.json';
+import emailLogo from '@/assets/alexandre-email-logo.png.asset.json';
 
 interface Brand {name: string; logo?: string; address?: string; whatsapp?: string}
 interface Notice {heading: string; description: string; detail: string; name?: string; url: string}
@@ -8,12 +10,13 @@ interface Notice {heading: string; description: string; detail: string; name?: s
 const palette = {background: '#ffffff', foreground: '#202020', muted: '#626262', brand: '#101010', accent: '#d4af37', border: '#e7e7e7'};
 export function CommunicationEmail({brand, notice}: {brand: Brand; notice: Notice}) {
   const origin = new URL(notice.url).origin;
-  const logo = brand.logo ? new URL(brand.logo, origin).href : null;
+  const logoPath = brand.logo === originalLogo.url ? emailLogo.url : brand.logo;
+  const logo = logoPath ? new URL(logoPath, origin).href : null;
   return <Html lang="pt-BR"><Head/><Preview>{notice.heading} — {brand.name}</Preview>
     <Body style={{backgroundColor: palette.background, color: palette.foreground, fontFamily: 'Arial, sans-serif'}}>
       <Container style={{maxWidth: 560, margin: '24px auto', padding: '0 24px'}}>
         <Section style={{backgroundColor: palette.brand, padding: '20px 24px', borderBottom: `3px solid ${palette.accent}`}}>
-          {logo ? <Img src={logo} width="240" alt={brand.name} style={{maxWidth: '100%', height: 'auto'}}/> : <Text style={{color: palette.accent, fontSize: 22}}>{brand.name}</Text>}
+          {logo ? <Img src={logo} width="360" alt={brand.name} style={{display: 'block', width: '100%', maxWidth: 360, height: 'auto', margin: '0 auto'}}/> : <Text style={{color: palette.accent, fontSize: 22}}>{brand.name}</Text>}
         </Section>
         <Heading style={{fontSize: 24, lineHeight: '32px', marginTop: 28}}>{notice.heading}</Heading>
         {notice.name && <Text>Olá, {notice.name}.</Text>}
