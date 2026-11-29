@@ -30,3 +30,5 @@
 - [x] Adjust mobile photo/text placement and dark overlay; replace favicon and installation icons; verify 360/393px and desktop, manifest/icon dimensions and 1200×630 WhatsApp thumbnail (78 KB); 23 tests passed, no publication.
 
 - [x] Replace generic examples with generated high-quality haircut/blowout/highlights photos and match beard/waves/care/beauty thumbnails to existing white illustrations; all seven assets inspected, public examples verified on phone/desktop, 17 existing tests passed; service data unchanged, no publication.
+
+- [x] Exemplos de serviços viram carrossel com cinco fotos (corte masculino, corte e escova, luzes, escova, progressiva); verificado no celular, no computador e na demonstração; 64 testes passaram, sem publicação.
