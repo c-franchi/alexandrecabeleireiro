@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://alexandrecabeleireiro.com.br/sitemap.xml

@@ -90,6 +90,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   loader: async ({ context, location }) => {
     const demoTheme = demoThemeFromSearch(location.searchStr) ?? requestHostTheme();
     const site = await context.queryClient.ensureQueryData(siteQuery);

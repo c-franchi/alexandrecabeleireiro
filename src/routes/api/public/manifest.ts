@@ -5,7 +5,7 @@ import { themeFromHost } from '@/imported/lib/demo-theme';
 import defaultBrand from '@/imported/config/brand.json';
 
 const query = z.object({ tema: z.enum(['barber', 'estetica', 'saude', 'petshop', 'geral', 'padrao']).optional() });
-export const Route = createFileRoute('/api/public/manifest')({
+export const Route = createFileRoute('/api/public/manifest')({staticData: { sitemap: false },
   server: { handlers: { GET: async ({ request }) => {
     const url = new URL(request.url);
     const parsed = query.safeParse(Object.fromEntries(url.searchParams));

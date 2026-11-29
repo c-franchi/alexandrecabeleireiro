@@ -17,6 +17,7 @@ import { Route as ClienteRouteImport } from './routes/cliente'
 import { Route as LojaRouteImport } from './routes/loja'
 import { Route as MinhaAgendaRouteImport } from './routes/minha-agenda'
 import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermosDeServicoRouteImport } from './routes/termos-de-servico'
 import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 import { Route as ProfissionalSlugRouteImport } from './routes/profissional.$slug'
@@ -64,6 +65,11 @@ const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
   path: '/politica-de-privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermosDeServicoRoute = TermosDeServicoRouteImport.update({
   id: '/termos-de-servico',
   path: '/termos-de-servico',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/loja': typeof LojaRoute
   '/minha-agenda': typeof MinhaAgendaRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
   '/profissional/$slug': typeof ProfissionalSlugRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/loja': typeof LojaRoute
   '/minha-agenda': typeof MinhaAgendaRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
   '/profissional/$slug': typeof ProfissionalSlugRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/loja': typeof LojaRoute
   '/minha-agenda': typeof MinhaAgendaRoute
   '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos-de-servico': typeof TermosDeServicoRoute
   '/admin/$section': typeof AdminSectionRoute
   '/profissional/$slug': typeof ProfissionalSlugRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/loja'
     | '/minha-agenda'
     | '/politica-de-privacidade'
+    | '/sitemap.xml'
     | '/termos-de-servico'
     | '/admin/$section'
     | '/profissional/$slug'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/loja'
     | '/minha-agenda'
     | '/politica-de-privacidade'
+    | '/sitemap.xml'
     | '/termos-de-servico'
     | '/admin/$section'
     | '/profissional/$slug'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/loja'
     | '/minha-agenda'
     | '/politica-de-privacidade'
+    | '/sitemap.xml'
     | '/termos-de-servico'
     | '/admin/$section'
     | '/profissional/$slug'
@@ -204,6 +216,7 @@ export interface RootRouteChildren {
   LojaRoute: typeof LojaRoute
   MinhaAgendaRoute: typeof MinhaAgendaRoute
   PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermosDeServicoRoute: typeof TermosDeServicoRoute
   ProfissionalSlugRoute: typeof ProfissionalSlugRoute
   ApiPublicManifestRoute: typeof ApiPublicManifestRoute
@@ -267,6 +280,13 @@ declare module '@tanstack/react-router' {
       path: '/politica-de-privacidade'
       fullPath: '/politica-de-privacidade'
       preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/termos-de-servico': {
@@ -333,6 +353,7 @@ const rootRouteChildren: RootRouteChildren = {
   LojaRoute: LojaRoute,
   MinhaAgendaRoute: MinhaAgendaRoute,
   PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermosDeServicoRoute: TermosDeServicoRoute,
   ProfissionalSlugRoute: ProfissionalSlugRoute,
   ApiPublicManifestRoute: ApiPublicManifestRoute,

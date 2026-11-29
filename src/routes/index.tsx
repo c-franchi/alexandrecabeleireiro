@@ -7,6 +7,6 @@ import {salonHead,brandName} from '@/lib/page-head';
 import Home from '@/imported/app/home';
 import ProHome from '@/imported/app/profissional/pro-home';
 const search=z.object({service:z.string().catch(''),date:z.string().catch(''),time:z.string().catch('')});
-export const Route=createFileRoute('/')({validateSearch:search,head:()=>salonHead(`${brandName} — Agendamento online`,'Conheça os serviços do estabelecimento, escolha seu horário e cuide do seu estilo.'),loader:async({context})=>{const pro=currentProTarget();await context.queryClient.ensureQueryData(siteQuery);if(pro)await context.queryClient.ensureQueryData(proSiteQuery(pro));return {pro};},component:IndexPage});
+export const Route=createFileRoute('/')({staticData: { sitemap: true },validateSearch:search,head:()=>salonHead(`${brandName} — Agendamento online`,'Conheça os serviços do estabelecimento, escolha seu horário e cuide do seu estilo.'),loader:async({context})=>{const pro=currentProTarget();await context.queryClient.ensureQueryData(siteQuery);if(pro)await context.queryClient.ensureQueryData(proSiteQuery(pro));return {pro};},component:IndexPage});
 function ProIndex({target}:{target:ProTarget}){const {data}=useSuspenseQuery(proSiteQuery(target));const requested=Route.useSearch();return <ProHome site={data} returnPath="/" requested={requested}/>;}
 function IndexPage(){const {pro}=Route.useLoaderData();return pro?<ProIndex target={pro}/>:<Home/>;}

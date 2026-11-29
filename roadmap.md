@@ -24,3 +24,5 @@
 - [ ] Customize account-verification and password-reset emails — no Lovable email domain is configured yet, so these still come from the default sender; the project's own domain is available if the client wants branded account emails.
 - [x] Independent professionals: own page (subdomain or own domain), services, hours, agenda and clients, managed from Equipe; none active yet. Verified public page and per-professional availability with a temporary test record (removed).
 - [ ] Connect each new professional's subdomain in the project's domain settings when one is activated — waits on the first real professional.
+
+- [x] Correct approved missing sitemap finding: router-derived inventory of five public pages, preserved crawler rules and sitemap reference; XML and all included pages returned HTTP 200, eight focused tests passed; no publication.
