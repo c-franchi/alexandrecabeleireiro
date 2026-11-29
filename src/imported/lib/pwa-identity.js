@@ -25,8 +25,9 @@ export function pwaIdentity(brand, theme = null) {
   const demo = isTheme(theme);
   const name = demo ? demoNames[theme] : brand.name;
   // Custom logos may have arbitrary dimensions; advertise sizes:any instead of claiming 192/512.
+  const clientIcons = !demo && brand.appIcons;
   const logo = !demo && brand.logo;
-  const icons = logo ? [{ src: logo, sizes: 'any', purpose: 'any' }] : (demo ? palette.icons : [default192.url, default512.url]).map((src, i) => ({ src, sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: 'any' }));
+  const icons = clientIcons ? clientIcons.map((src, i) => ({ src, sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: 'any' })) : logo ? [{ src: logo, sizes: 'any', purpose: 'any' }] : (demo ? palette.icons : [default192.url, default512.url]).map((src, i) => ({ src, sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: 'any' }));
   return { name, color: palette.color, icons, icon: icons[0].src, manifest: `/api/public/manifest?${demo ? `tema=${theme}` : ''}` };
 }
 /** @param {any} brand @param {string|null|undefined} theme */

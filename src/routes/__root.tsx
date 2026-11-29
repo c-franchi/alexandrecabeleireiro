@@ -24,7 +24,6 @@ const requestHostTheme = createIsomorphicFn().server(() => { try { return themeF
 import PrivacyNotice from '@/imported/app/privacy-notice';
 import WhatsAppFloat from '@/imported/app/whatsapp-float';
 import { Button } from '@/components/ui/button';
-import favicon from '@/assets/imported/favicon.png.asset.json';
 import { pwaIdentity } from '@/imported/lib/pwa-identity';
 import { demoNames } from '@/imported/lib/demo-admin';
 import { DemoAdminProvider } from '@/imported/app/admin/demo-state';
@@ -120,7 +119,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: loaderData?.demoTheme ? identity.icon : favicon.url },
+      { rel: "icon", href: loaderData?.demoTheme ? identity.icon : '/favicon.png', type: 'image/png' },
       { rel: 'apple-touch-icon', href: identity.icon },
       { rel: "manifest", href: identity.manifest },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -189,7 +188,7 @@ function SiteLayout() {
     const identity = pwaIdentity(data.brand, demoTheme);
     document.querySelector('link[rel="manifest"]')?.setAttribute('href', identity.manifest);
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', identity.icon);
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', demoTheme ? identity.icon : data.brand.logo || favicon.url);
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', demoTheme ? identity.icon : '/favicon.png');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
   }, [data.brand, demoTheme]);

@@ -27,5 +27,9 @@
       "title": "Produtos selecionados"
     }
   ],
-  "theme": "barber"
+  "theme": "barber",
+  "appIcons": [
+    "/__l5e/assets-v1/aec1f045-0d5e-4a5f-869e-6e5c1a113970/alexandre-icon-192.png",
+    "/__l5e/assets-v1/b8b09654-771c-4fb5-81cf-9cedbcface2b/alexandre-icon-512.png"
+  ]
 }

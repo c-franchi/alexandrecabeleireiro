@@ -26,3 +26,5 @@
 - [ ] Connect each new professional's subdomain in the project's domain settings when one is activated — waits on the first real professional.
 
 - [x] Correct approved missing sitemap finding: router-derived inventory of five public pages, preserved crawler rules and sitemap reference; XML and all included pages returned HTTP 200, eight focused tests passed; no publication.
+
+- [x] Adjust mobile photo/text placement and dark overlay; replace favicon and installation icons; verify 360/393px and desktop, manifest/icon dimensions and 1200×630 WhatsApp thumbnail (78 KB); 23 tests passed, no publication.

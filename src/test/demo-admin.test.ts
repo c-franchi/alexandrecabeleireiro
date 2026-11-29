@@ -24,6 +24,12 @@ describe('Isolated management demo', () => {
   });
 });
 describe('Personalized home-screen identity', () => {
+  it('uses the supplied square icon without changing the installed app destination', () => {
+    const manifest = buildManifest(brand);
+    expect(manifest.icons.map((icon: {src:string}) => icon.src)).toEqual(brand.appIcons);
+    expect(manifest.icons.map((icon: {sizes:string}) => icon.sizes)).toEqual(['192x192', '512x512']);
+    expect(manifest.start_url).toBe('/agendar?source=pwa');
+  });
   it('keeps the pet theme when launched from its icon', () => {
     const manifest = buildManifest(brand, 'petshop');
     expect(manifest.short_name).toBe('Pet Shop Demo');
@@ -31,7 +37,8 @@ describe('Personalized home-screen identity', () => {
     expect(manifest.icons[0]?.src).not.toBe(buildManifest(brand, 'barber').icons[0]?.src);
   });
   it('keeps existing client start URL and uses the configured client name and logo', () => {
-    const manifest = buildManifest({ ...brand, name: 'Clínica Aurora', logo: '/logo-aurora.png' });
+    const { appIcons, ...otherBrand } = brand;
+    const manifest = buildManifest({ ...otherBrand, name: 'Clínica Aurora', logo: '/logo-aurora.png' });
     expect(manifest.id).toBe('/agendar');
     expect(manifest.start_url).toBe('/agendar?source=pwa');
     expect(manifest.short_name).toBe('Clínica Aurora');

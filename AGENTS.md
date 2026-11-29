@@ -49,3 +49,5 @@ use the editor.
 - Professional pages resolve from `<slug>.<siteUrl host>` or a stored `custom_domain` via `professional-host.js`; their management uses `/api/pro/*` and the shared agenda widgets through the `ApiBase` context, so they never reach salon-only endpoints.
 
 - Sitemap URLs derive from required per-route staticData.sitemap decisions; exclude private/API/auth routes and omit professional alias paths because professionals use separate hosts, so no tenant data queries or duplicate professional pages enter the main-site sitemap.
+
+- Installation icons use optional brand.appIcons square renditions independently of header logos; preserve installed identity/start URL and niche demo icons when changing artwork.

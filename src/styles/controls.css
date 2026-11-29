@@ -1,4 +1,15 @@
 :root{--google-background:oklch(0.187 0.002 286);--google-border:oklch(0.653 0.006 147);--google-foreground:oklch(0.914 0.004 108)}
+:root { --salon-photo-overlay: linear-gradient(90deg, oklch(0.12 0 0 / .94), oklch(0.12 0 0 / .55) 46%, oklch(0.12 0 0 / .12) 76%); }
+@media(max-width:600px) {
+  .site-shell.installation-home .hero { min-height: 690px; align-items: flex-start; }
+  .site-shell.installation-home .hero-photo { background-size: auto 420px; background-position: 53% 72px; }
+  .site-shell.installation-home .hero-shade { background: var(--salon-photo-overlay), linear-gradient(0deg,var(--source-color-1) 27%,transparent 65%); }
+  .site-shell.installation-home .hero-content { padding-top: 155px; padding-bottom: 36px; }
+  .site-shell.installation-home .hero .eyebrow { max-width: 170px; font-size: 11px; letter-spacing: 0; }
+  .site-shell.installation-home .hero h1 { max-width: 190px; font-size: 32px; line-height: 1.12; }
+  .site-shell.installation-home .hero-highlights { margin-top: 125px; }
+  .site-shell.installation-home .hero-highlights span { font-size: 14px; }
+}
 .ui-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:12px 18px;border:1px solid var(--border);border-radius:5px;font-weight:600;cursor:pointer;background:var(--card);color:var(--foreground)}
 .ui-button-primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
 .ui-button-outline{background:var(--card);color:var(--foreground)}
