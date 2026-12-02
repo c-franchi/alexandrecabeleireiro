@@ -19,7 +19,7 @@ export default function NotificationCenter() {
                 const seen = value.items.findIndex(item => item.id === lastSeen.current);
                 for (const item of value.items.slice(0, seen < 0 ? 1 : seen).reverse())
                     if (!item.read_at)
-                        navigator.serviceWorker?.ready.then(worker => worker.showNotification(item.title, { body: item.body, icon: '/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png', data: { url: item.link }, tag: item.id })).catch(() => { });
+                        navigator.serviceWorker?.ready.then(worker => worker.showNotification(item.title, { body: item.body, icon: '/assets/imported/pwa-192.png', data: { url: item.link }, tag: item.id })).catch(() => { });
             }
             lastSeen.current = latest?.id || null;
             setFeed(value);

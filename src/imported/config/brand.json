@@ -3,9 +3,9 @@
   "tagline": "Cabeleireiro Unissex",
   "bio": "Atendimento profissional unissex no Salão Lelo, no centro de Araraquara, com hora marcada e ambiente acolhedor.",
   "yearsExperience": 26,
-  "logo": "/__l5e/assets-v1/b690d23c-d939-4e66-86e2-8f931ddbee96/alexandre-logo-wide.png",
-  "heroLogo": "/__l5e/assets-v1/5141f1ff-7402-4338-b18e-765db0e89ba4/alexandre-logo-square.png",
-  "heroImage": "/__l5e/assets-v1/1247b761-d6f1-4563-9236-f52711edac11/alexandre-atendimento.jpeg",
+  "logo": "/assets/alexandre-logo-wide.webp",
+  "heroLogo": "/assets/alexandre-logo-square.webp",
+  "heroImage": "/assets/alexandre-atendimento.webp",
   "whatsapp": "5516997855663",
   "address": "Rua Gonçalves Dias, 244 — Centro, Araraquara - SP (Salão Lelo)",
   "hours": "Segunda a Sábado das 08:00 às 19:00 · Domingo fechado",
@@ -15,21 +15,21 @@
   "siteUrl": "https://alexandrecabeleireiro.com.br",
   "examples": [
     {
-      "image": "/__l5e/assets-v1/f2691ed5-130b-451e-933f-79990de5f4b9/example-workstation.jpg",
+      "image": "/assets/template/example-workstation.webp",
       "title": "Estação de atendimento"
     },
     {
-      "image": "/__l5e/assets-v1/3ff12868-b42c-4670-a4a2-d9e1978575e1/example-reception.jpg",
+      "image": "/assets/template/example-reception.webp",
       "title": "Ambiente acolhedor"
     },
     {
-      "image": "/__l5e/assets-v1/23cbc941-b190-4458-a575-bfd086e3f7dd/example-products.jpg",
+      "image": "/assets/template/example-products.webp",
       "title": "Produtos selecionados"
     }
   ],
   "theme": "barber",
   "appIcons": [
-    "/__l5e/assets-v1/aec1f045-0d5e-4a5f-869e-6e5c1a113970/alexandre-icon-192.png",
-    "/__l5e/assets-v1/b8b09654-771c-4fb5-81cf-9cedbcface2b/alexandre-icon-512.png"
+    "/assets/pwa/alexandre-192.png",
+    "/assets/pwa/alexandre-512.png"
   ]
 }
