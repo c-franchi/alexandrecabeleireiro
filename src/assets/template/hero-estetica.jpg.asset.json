@@ -1,11 +1,11 @@
 {
   "asset_id": "26c76226-72a0-4681-a4b0-d1c354cdfc8f",
-  "content_type": "image/jpeg",
+  "content_type": "image/webp",
   "created_at": "2026-11-20T20:06:27Z",
   "original_filename": "hero-estetica.jpg",
   "project_id": "50fccf2e-8c13-4f84-bd47-01e39d287261",
   "r2_key": "a/v1/50fccf2e-8c13-4f84-bd47-01e39d287261/26c76226-72a0-4681-a4b0-d1c354cdfc8f/hero-estetica.jpg",
-  "size": 151652,
-  "url": "/__l5e/assets-v1/26c76226-72a0-4681-a4b0-d1c354cdfc8f/hero-estetica.jpg",
+  "size": 82922,
+  "url": "/assets/template/hero-estetica.webp",
   "version": 1
 }

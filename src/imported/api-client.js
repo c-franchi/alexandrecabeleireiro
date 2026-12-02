@@ -1,8 +1,9 @@
 import { supabase } from '@/integrations/supabase/client';
 import { publicRequest, protectedRequest } from '@/lib/salon.functions';
+import { convertImageToWebP } from '@/lib/image-webp';
 function response(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});}
 async function encodeBody(body){
- if(body instanceof FormData){const obj={};for(const [key,value] of body.entries()){let v=value;if(value instanceof File){if(value.size>8*1024*1024)throw Error('Arquivo muito grande. Máximo: 8 MB.');const bytes=new Uint8Array(await value.arrayBuffer());let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);v={name:value.name,type:value.type,base64:btoa(binary)};}if(key==='images')obj[key]=[...(obj[key]||[]),v];else obj[key]=v;}return obj;}
+ if(body instanceof FormData){const obj={};for(const [key,value] of body.entries()){let v=value;if(value instanceof File){const prepared=await convertImageToWebP(value);if(prepared.size>8*1024*1024)throw Error('Arquivo muito grande. Máximo: 8 MB.');const bytes=new Uint8Array(await prepared.arrayBuffer());let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);v={name:prepared.name,type:prepared.type,base64:btoa(binary)};}if(key==='images')obj[key]=[...(obj[key]||[]),v];else obj[key]=v;}return obj;}
  return typeof body==='string'?JSON.parse(body):body;
 }
 export async function apiFetch(input,options={}){

@@ -7,12 +7,12 @@
   "theme_color": "#171411",
   "icons": [
     {
-      "src": "/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png",
+      "src": "/assets/imported/pwa-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/__l5e/assets-v1/b260f810-57e1-4398-aa51-479c492483dd/pwa-512.png",
+      "src": "/assets/imported/pwa-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
@@ -23,7 +23,7 @@
       "url": "/agendar",
       "icons": [
         {
-          "src": "/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png",
+          "src": "/assets/imported/pwa-192.png",
           "sizes": "192x192"
         }
       ]
@@ -33,7 +33,7 @@
       "url": "/cliente",
       "icons": [
         {
-          "src": "/__l5e/assets-v1/ad260e2a-f98d-437d-bd5e-44536a316f4e/pwa-192.png",
+          "src": "/assets/imported/pwa-192.png",
           "sizes": "192x192"
         }
       ]
