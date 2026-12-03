@@ -13,10 +13,19 @@ export const alexandreIdentity = {
   shareImage: '/brand/alexandre/compartilhamento.jpg',
 };
 
-/** @param {{siteUrl?: string} | null | undefined} brand */
+/** @param {{siteUrl?: string, name?: string, logo?: string, heroLogo?: string} | null | undefined} brand */
 export function isAlexandreBrand(brand) {
+  const siteUrl = brand?.siteUrl;
+  if (siteUrl != null && typeof siteUrl !== 'string') return false;
+  const configuredUrl = siteUrl?.trim();
+  // The settings panel can persist an empty URL. In that case, identify only
+  // this salon by the configured name or one of its exact legacy asset paths.
+  const knownSalon = brand?.name === defaults.name
+    || usesLegacyAsset(brand?.logo, legacyLogo.url)
+    || usesLegacyAsset(brand?.heroLogo, legacyHeroLogo.url);
+  if (!configuredUrl && !knownSalon) return false;
   try {
-    return new URL(brand?.siteUrl || '').hostname.replace(/^www\./, '') === 'alexandrecabeleireiro.com.br';
+    return new URL(configuredUrl || defaults.siteUrl).hostname.replace(/^www\./, '') === 'alexandrecabeleireiro.com.br';
   } catch {
     return false;
   }
@@ -35,6 +44,7 @@ export function resolveInstallationBrand(settings = {}) {
   if (!isAlexandreBrand(brand)) return brand;
   return {
     ...brand,
+    siteUrl: brand.siteUrl?.trim() || defaults.siteUrl,
     logo: usesLegacyAsset(brand.logo, legacyLogo.url) ? defaults.logo : brand.logo,
     heroLogo: usesLegacyAsset(brand.heroLogo, legacyHeroLogo.url) ? defaults.heroLogo : brand.heroLogo,
     appIcons: Array.isArray(brand.appIcons) ? brand.appIcons.map((src, i) =>

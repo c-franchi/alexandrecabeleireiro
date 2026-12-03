@@ -31,6 +31,30 @@ describe('Alexandre navy and silver identity', () => {
     expect(pwaIdentity(other).color).not.toBe(alexandreIdentity.color);
   });
 
+  it.each(['', '   ', null, undefined])('uses the new identity for a blank saved site URL (%j)', (siteUrl) => {
+    const brand = resolveInstallationBrand({installation_brand: {
+      siteUrl, logo: legacyLogo.url, heroLogo: legacyHero.url, appIcons: [legacy192.url, legacy512.url],
+    }});
+    expect(brand).toMatchObject({logo: defaultBrand.logo, heroLogo: defaultBrand.heroLogo, appIcons: defaultBrand.appIcons});
+    expect(pwaIdentity(brand)).toMatchObject({color: alexandreIdentity.color, favicon: alexandreIdentity.favicon});
+    expect(pwaIdentity(brand, 'barber').color).not.toBe(alexandreIdentity.color);
+  });
+
+  it('recognizes the exact legacy logo if the display name was edited and the URL is blank', () => {
+    const brand = resolveInstallationBrand({installation_brand: {name: 'Salão Lelo', siteUrl: '', logo: legacyLogo.url}});
+    expect(brand.logo).toBe(defaultBrand.logo);
+    expect(brand.siteUrl).toBe(defaultBrand.siteUrl);
+    expect(pwaIdentity(brand).color).toBe(alexandreIdentity.color);
+  });
+
+  it('keeps an unrelated brand with a blank URL and a salon with another explicit domain separate', () => {
+    const other = resolveInstallationBrand({installation_brand: {name: 'Clínica Aurora', siteUrl: '', logo: '/custom.png', heroLogo: ''}});
+    const explicit = resolveInstallationBrand({installation_brand: {siteUrl: 'https://example.com', logo: legacyLogo.url}});
+    expect(pwaIdentity(other).color).not.toBe(alexandreIdentity.color);
+    expect(explicit.logo).toBe(legacyLogo.url);
+    expect(pwaIdentity(explicit).color).not.toBe(alexandreIdentity.color);
+  });
+
   it('keeps installed app identity and demo branding separate', () => {
     expect(buildManifest(defaultBrand)).toMatchObject({id: '/agendar', start_url: '/agendar?source=pwa', theme_color: alexandreIdentity.color});
     expect(pwaIdentity(defaultBrand).favicon).toBe(alexandreIdentity.favicon);
