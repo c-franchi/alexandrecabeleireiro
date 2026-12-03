@@ -12,6 +12,7 @@ import default192 from '@/assets/imported/pwa-192.png.asset.json';
 import default512 from '@/assets/imported/pwa-512.png.asset.json';
 import { demoNames } from './demo-admin';
 import { isTheme } from './themes';
+import { alexandreIdentity, isAlexandreBrand } from './brand';
 export const pwaThemes = {
   barber: { color: '#292B2E', icons: [barber192.url, barber512.url] },
   estetica: { color: '#A33F61', icons: [estetica192.url, estetica512.url] },
@@ -28,7 +29,10 @@ export function pwaIdentity(brand, theme = null) {
   const clientIcons = !demo && brand.appIcons;
   const logo = !demo && brand.logo;
   const icons = clientIcons ? clientIcons.map((src, i) => ({ src, sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: 'any' })) : logo ? [{ src: logo, sizes: 'any', purpose: 'any' }] : (demo ? palette.icons : [default192.url, default512.url]).map((src, i) => ({ src, sizes: i === 0 ? '192x192' : '512x512', type: 'image/png', purpose: 'any' }));
-  return { name, color: palette.color, icons, icon: icons[0].src, manifest: `/api/public/manifest?${demo ? `tema=${theme}` : ''}` };
+  const alexandre = !demo && isAlexandreBrand(brand);
+  const icon = icons[0].src;
+  const favicon = demo ? icon : alexandre ? alexandreIdentity.favicon : '/favicon.png';
+  return { name, color: alexandre ? alexandreIdentity.color : palette.color, icons, icon, favicon, manifest: `/api/public/manifest?${demo ? `tema=${theme}` : ''}` };
 }
 /** @param {any} brand @param {string|null|undefined} theme */
 export function buildManifest(brand, theme = null) {

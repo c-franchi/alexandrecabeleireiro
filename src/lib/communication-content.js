@@ -1,7 +1,7 @@
-import defaults from '@/imported/config/brand.json';
+import {resolveInstallationBrand} from '@/imported/lib/brand';
 
 export function communicationBrand(settings = {}) {
-  return {...defaults, ...settings.installation_brand, ...settings.barber_profile};
+  return resolveInstallationBrand(settings);
 }
 export function siteOrigin(brand) {
   try {

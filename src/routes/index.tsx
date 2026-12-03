@@ -6,7 +6,7 @@ import {currentProTarget,proSiteQuery,type ProTarget} from '@/lib/professional-q
 import {salonHead,brandName} from '@/lib/page-head';
 import Home from '@/imported/app/home';
 import ProHome from '@/imported/app/profissional/pro-home';
-import shareImage from '@/assets/alexandre-compartilhamento.jpg.asset.json';
+import {alexandreIdentity, defaultBrand} from '@/imported/lib/brand';
 const search=z.object({service:z.string().catch(''),date:z.string().catch(''),time:z.string().catch('')});
 export const Route=createFileRoute('/')({
   staticData: { sitemap: true },
@@ -19,7 +19,7 @@ export const Route=createFileRoute('/')({
   },
   head: ({loaderData}) => {
     const head=salonHead(`${brandName} — Agendamento online`,'Conheça os serviços do estabelecimento, escolha seu horário e cuide do seu estilo.');
-    const url=new URL(shareImage.url,'https://alexandrecabeleireiro.com.br').href;
+    const url=new URL(alexandreIdentity.shareImage,defaultBrand.siteUrl).href;
     return loaderData?.pro ? head : {...head,meta:[...head.meta,{property:'og:image',content:url},{name:'twitter:image',content:url},{property:'og:image:width',content:'1200'},{property:'og:image:height',content:'630'}]};
   },
   component: IndexPage,

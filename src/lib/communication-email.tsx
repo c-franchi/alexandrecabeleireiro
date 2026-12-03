@@ -1,16 +1,17 @@
 import React from 'react';
 import {Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text} from '@react-email/components';
 import {render} from '@react-email/render';
-import originalLogo from '@/assets/alexandre-logo-wide.png.asset.json';
-import emailLogo from '@/assets/alexandre-email-logo.png.asset.json';
+import {alexandreIdentity, defaultBrand, isAlexandreBrand} from '@/imported/lib/brand';
 
-interface Brand {name: string; logo?: string; address?: string; whatsapp?: string}
+interface Brand {name: string; siteUrl?: string; logo?: string; address?: string; whatsapp?: string}
 interface Notice {heading: string; description: string; detail: string; name?: string; url: string}
 // Email accents are shared semantic tokens; the outer body stays white for mail-client compatibility.
-const palette = {background: '#ffffff', foreground: '#202020', muted: '#626262', brand: '#101010', accent: '#d4af37', border: '#e7e7e7'};
+const basePalette = {background: '#ffffff', foreground: '#202020', muted: '#626262', brand: '#101010', accent: '#d4af37', border: '#e7e7e7'};
 export function CommunicationEmail({brand, notice}: {brand: Brand; notice: Notice}) {
   const origin = new URL(notice.url).origin;
-  const logoPath = brand.logo === originalLogo.url ? emailLogo.url : brand.logo;
+  const useAlexandreIdentity = isAlexandreBrand(brand);
+  const palette = useAlexandreIdentity ? {...basePalette, brand: alexandreIdentity.color, accent: '#bdd4f5'} : basePalette;
+  const logoPath = useAlexandreIdentity && brand.logo === defaultBrand.logo ? alexandreIdentity.emailLogo : brand.logo;
   const logo = logoPath ? new URL(logoPath, origin).href : null;
   return <Html lang="pt-BR"><Head/><Preview>{notice.heading} — {brand.name}</Preview>
     <Body style={{backgroundColor: palette.background, color: palette.foreground, fontFamily: 'Arial, sans-serif'}}>

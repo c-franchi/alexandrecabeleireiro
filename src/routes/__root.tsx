@@ -18,6 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { SiteProvider } from '@/imported/app/site-context';
 import { plans } from '@/imported/lib/plans';
 import { themeFor } from '@/imported/lib/themes';
+import { isAlexandreBrand } from '@/imported/lib/brand';
 import { demoThemeFromSearch, readDemoTheme, themeFromHost } from '@/imported/lib/demo-theme';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestHost } from '@tanstack/react-start/server';
@@ -121,7 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: loaderData?.demoTheme ? identity.icon : '/favicon.png', type: 'image/png' },
+      { rel: "icon", href: identity.favicon, type: 'image/png' },
       { rel: 'apple-touch-icon', href: identity.icon },
       { rel: "manifest", href: identity.manifest },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -185,17 +186,22 @@ function SiteLayout() {
   }, [demoTheme]);
   const brand = demoTheme ? { ...data.brand, name: demoNames[demoTheme], theme: demoTheme, yearsExperience: 0, logo: pwaIdentity(data.brand, demoTheme).icon, heroLogo: '', heroImage: '' } : data.brand;
   const theme = themeFor(brand);
-  useEffect(() => { document.documentElement.dataset['theme'] = theme; }, [theme]);
+  const alexandrePalette = !demoTheme && isAlexandreBrand(brand);
+  useEffect(() => {
+    document.documentElement.dataset['theme'] = theme;
+    if (alexandrePalette) document.documentElement.dataset['salonPalette'] = 'alexandre';
+    else delete document.documentElement.dataset['salonPalette'];
+  }, [theme, alexandrePalette]);
   useEffect(() => {
     const identity = pwaIdentity(data.brand, demoTheme);
     document.querySelector('link[rel="manifest"]')?.setAttribute('href', identity.manifest);
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute('href', identity.icon);
-    document.querySelector('link[rel="icon"]')?.setAttribute('href', demoTheme ? identity.icon : '/favicon.png');
+    document.querySelector('link[rel="icon"]')?.setAttribute('href', identity.favicon);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
   }, [data.brand, demoTheme]);
   const pages = demoTheme ? <Outlet /> : <ClientOnly fallback={<Outlet />}><ProfileCompletionGate><Outlet /></ProfileCompletionGate></ClientOnly>;
-  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
+  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} data-salon-palette={alexandrePalette ? 'alexandre' : undefined} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
 
 function DemoBanner() {

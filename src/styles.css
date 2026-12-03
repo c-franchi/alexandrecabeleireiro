@@ -12,6 +12,7 @@
 @import "./styles/controls.css";
 @import "./styles/themes.css";
 @import "./styles/demo-management.css";
+@import "./styles/alexandre.css";
 
 @custom-variant dark (&:is(.dark *));
 
