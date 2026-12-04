@@ -400,3 +400,168 @@
 [data-salon-palette="alexandre"] .topbar .pill:hover {
   background: oklch(0.888 0.061 249);
 }
+
+[data-salon-palette="alexandre"] .installation-home {
+  --neon-blue: oklch(0.76 0.16 246);
+  --neon-light: oklch(0.91 0.065 239);
+  --neon-glow: oklch(0.65 0.22 255 / 0.36);
+}
+
+[data-salon-palette="alexandre"] .installation-home .topbar {
+  border-bottom-color: oklch(0.66 0.18 251 / 0.42);
+  box-shadow: 0 2px 22px oklch(0.56 0.23 254 / 0.2);
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero-shade {
+  background:
+    radial-gradient(ellipse at 92% 32%, oklch(0.63 0.22 255 / 0.46), transparent 48%),
+    radial-gradient(ellipse at 2% 67%, oklch(0.5 0.2 253 / 0.32), transparent 43%),
+    linear-gradient(
+      90deg,
+      var(--source-color-92),
+      var(--source-color-93) 38%,
+      var(--source-color-94) 75%
+    ),
+    linear-gradient(0deg, var(--source-color-78), transparent 47%);
+  pointer-events: none;
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero-shade::before,
+[data-salon-palette="alexandre"] .installation-home .hero-shade::after {
+  content: "";
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+  background:
+    radial-gradient(ellipse 3px 17px at center, oklch(0.98 0.025 240), transparent),
+    radial-gradient(ellipse 19px 3px at center, var(--neon-light), transparent),
+    radial-gradient(circle, oklch(0.68 0.2 249 / 0.75), transparent 67%);
+  opacity: 0.78;
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero-shade::before {
+  top: 29%;
+  left: 86%;
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero-shade::after {
+  top: 77%;
+  left: 70%;
+  scale: 0.65;
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--neon-blue) 28%,
+    var(--neon-light) 50%,
+    var(--neon-blue) 72%,
+    transparent
+  );
+  box-shadow: 0 -2px 18px 2px var(--neon-glow);
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero h1 {
+  background-image: linear-gradient(
+    110deg,
+    var(--foreground),
+    var(--neon-light) 46%,
+    oklch(0.85 0.035 254) 65%,
+    var(--foreground)
+  );
+  filter: drop-shadow(0 0 14px var(--neon-glow));
+}
+
+[data-salon-palette="alexandre"] .installation-home :is(.eyebrow, .hero-highlights svg) {
+  color: var(--neon-light);
+  filter: drop-shadow(0 0 6px var(--neon-glow));
+}
+
+[data-salon-palette="alexandre"]
+  .installation-home
+  .hero-actions
+  .button:not(.secondary):not(.outline),
+[data-salon-palette="alexandre"] .installation-home .topbar .pill {
+  background: linear-gradient(115deg, var(--neon-light), var(--neon-blue));
+  border-color: var(--neon-light);
+  color: oklch(0.173 0.041 258);
+  box-shadow:
+    inset 0 1px 0 oklch(0.99 0.015 245 / 0.75),
+    0 0 22px var(--neon-glow);
+}
+
+[data-salon-palette="alexandre"]
+  .installation-home
+  .hero-actions
+  .button:not(.secondary):not(.outline):is(:hover, :focus-visible),
+[data-salon-palette="alexandre"] .installation-home .topbar .pill:is(:hover, :focus-visible) {
+  background: linear-gradient(115deg, var(--foreground), var(--neon-light));
+  box-shadow:
+    inset 0 1px 0 var(--foreground),
+    0 0 30px var(--neon-glow);
+}
+
+[data-salon-palette="alexandre"] .installation-home .hero-actions .secondary {
+  border-color: var(--neon-blue);
+}
+
+[data-salon-palette="alexandre"] .installation-home .service-card:is(:hover, :focus-visible) {
+  border-color: var(--neon-blue);
+  box-shadow: 0 0 18px var(--neon-glow);
+}
+
+@media (max-width: 600px) {
+  [data-salon-palette="alexandre"] .site-shell.installation-home .hero-shade {
+    background:
+      radial-gradient(ellipse at 90% 29%, oklch(0.63 0.22 255 / 0.37), transparent 43%),
+      var(--salon-photo-overlay), linear-gradient(0deg, var(--source-color-78) 27%, transparent 65%);
+  }
+
+  [data-salon-palette="alexandre"] .installation-home .hero-shade::before {
+    left: 89%;
+    scale: 0.7;
+  }
+
+  [data-salon-palette="alexandre"] .installation-home .hero-shade::after {
+    top: 53%;
+    left: 79%;
+    scale: 0.48;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-salon-palette="alexandre"] .installation-home .hero-shade::before {
+    animation: alexandre-neon-shimmer 6s ease-in-out 2;
+  }
+
+  [data-salon-palette="alexandre"] .installation-home .hero-shade::after {
+    animation: alexandre-neon-shimmer 7s ease-in-out 2 1.5s;
+  }
+
+  @keyframes alexandre-neon-shimmer {
+    0%,
+    100% {
+      opacity: 0.78;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-salon-palette="alexandre"] .installation-home .service-card {
+    transition: none;
+  }
+
+  [data-salon-palette="alexandre"] .installation-home .service-card:hover {
+    transform: none;
+  }
+}
