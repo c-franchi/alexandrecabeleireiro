@@ -101,3 +101,14 @@ describe('customer-facing data boundary', () => {
     }
   });
 });
+
+it('rejects unsupported product photos before writing the product', async () => {
+  const { run, write } = mockDb({settings: [{key:'plan', value: JSON.stringify('premium')}]});
+  const result = await run('/api/admin/store','POST',{
+    name: 'Kit', price_cents: 14000, stock: 1,
+    images: [{type:'image/heic', base64:'ZmlsZQ=='}],
+  });
+  expect(result.status).toBe(400);
+  expect(result.body).toMatchObject({error: expect.stringContaining('Formato de foto inválido')});
+  expect(write).not.toHaveBeenCalled();
+});

@@ -49,3 +49,13 @@ describe('home product photos', () => {
     expect(card.querySelector('.home-product-placeholder')).not.toBeNull();
   });
 });
+
+it('shows a readable WhatsApp link in the homepage footer', async () => {
+  const { SiteProvider } = await import('@/imported/app/site-context');
+  const { defaultBrand } = await import('@/imported/lib/brand');
+  const content = renderToStaticMarkup(<SiteProvider brand={{ ...defaultBrand, whatsapp: '5516999990000' }} modules={[]}><Home /></SiteProvider>);
+  const doc = new DOMParser().parseFromString(content, 'text/html');
+  const link = doc.querySelector('footer .salon-footer-whatsapp');
+  expect(link?.textContent).toBe('Fale pelo WhatsApp');
+  expect(link?.getAttribute('href')).toBe('https://wa.me/5516999990000');
+});

@@ -695,7 +695,7 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
 .salon-footer-contact>p{display:flex;align-items:flex-start;gap:10px;color:var(--source-color-8);font-size:14px;margin:0 0 14px}
 .salon-footer svg{flex:none;color:var(--source-color-4)}
 .salon-footer-contact>p svg{margin-top:2px}
-.salon-footer-socials{display:flex;gap:10px;margin-top:20px}
+.salon-footer-socials{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .salon-footer-socials a{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--source-color-10);border-radius:6px}
 .salon-footer-socials a:hover,.salon-footer-socials a:focus-visible{background:var(--source-color-4);outline-offset:3px}
 .salon-footer-socials a:hover svg,.salon-footer-socials a:focus-visible svg{color:var(--source-color-1)}
@@ -707,3 +707,8 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
 .salon-footer-bottom .footer-credit{white-space:normal}
 @media(max-width:1000px){.salon-footer-grid{grid-template-columns:1fr 1fr}.salon-footer-brand{grid-column:1/-1}.installation-home .hero h1{font-size:56px;max-width:440px}}
 @media(max-width:600px){.site-shell.installation-home .hero{min-height:0}.site-shell.installation-home .hero-photo{background-size:auto 280px;background-repeat:no-repeat;background-position:65% 72px;background-color:var(--source-color-1)}.site-shell.installation-home .hero-shade{background:linear-gradient(0deg,var(--source-color-1) 48%,transparent 68%)}.site-shell.installation-home .hero-content{padding-top:350px;padding-bottom:38px}.site-shell.installation-home .hero h1{font-size:40px;max-width:100%}.salon-footer-grid{grid-template-columns:1fr;gap:28px}.salon-footer-brand{grid-column:auto;gap:18px}.salon-footer-brand .installation-footer-logo{width:110px}.salon-footer-bottom{align-items:flex-start;flex-direction:column;gap:8px}.salon-footer h2{margin-bottom:14px}}
+
+.salon-footer-socials a.salon-footer-whatsapp{display:inline-flex;width:auto;min-height:44px;height:auto;align-items:center;justify-content:center;gap:8px;padding:9px 13px;color:var(--source-color-4);font-size:14px;font-weight:600}
+.salon-footer-socials a.salon-footer-whatsapp:hover,.salon-footer-socials a.salon-footer-whatsapp:focus-visible{color:var(--source-color-1)}
+.store-product-media>.store-product-image-empty{display:grid;place-items:center;background:var(--source-color-115);border-bottom:1px solid var(--source-color-10);color:var(--source-color-320)}
+.store-photo-unavailable{display:grid;justify-items:center;gap:9px;font-size:14px}
