@@ -16,5 +16,11 @@ function RealAdmin({section}){const {plan}=useSite();const call=useServerFn(prot
  if(!adminSections.has(section))return <main className="admin-page wrap"><h1>Página não encontrada</h1><a href="/admin/agendar">Voltar ao painel</a></main>;
  if(session.isPending||(session.data&&access.isPending))return <main className="admin-page wrap"><p role="status">Verificando acesso…</p></main>;
  if(!access.data?.isAdmin)return <main className="admin-page admin-access-page"><header className="admin-access-header"><a href="/" className="admin-access-brand" aria-label="Página inicial"><BrandLogo/></a><a href="/" className="admin-access-back">Voltar ao site</a></header><section className="admin-access-card"><p className="eyebrow">ACESSO RESTRITO</p><h1>Painel de gestão</h1><p className="admin-access-intro">Acesse sua agenda, serviços e atendimentos.</p>{session.data&&<p className="admin-access-warning" role="alert">Sua conta não tem acesso à gestão. Entre com uma conta de administrador autorizada.</p>}<AccountAccess clientId="managed" redirectTo={'/admin/'+section}/></section></main>;
- const lockedSections=[...adminSections].filter(slug=>!canOpenSection(plan,slug));return <AdminShell section={section} lockedSections={lockedSections} lockedPlan={requiredPlanFor}>{lockedSections.includes(section)?<LockedSection plan={requiredPlanFor(section)}/>:<AdminPanel section={section}/>}</AdminShell>;
+ const isPlatformAdmin=access.data.isPlatformAdmin===true;
+ const lockedSections=[...adminSections].filter(slug=>!canOpenSection(plan,slug));
+ return <AdminShell section={section} lockedSections={lockedSections} lockedPlan={requiredPlanFor} isPlatformAdmin={isPlatformAdmin}>
+   {section==='inicio'&&!isPlatformAdmin
+     ? <section className="form-panel"><p role="alert">A configuração inicial é exclusiva da administração da plataforma.</p><a href="/admin/configuracoes">Ir para Configurações</a></section>
+     : lockedSections.includes(section)?<LockedSection plan={requiredPlanFor(section)}/>:<AdminPanel section={section}/>}
+ </AdminShell>;
 }

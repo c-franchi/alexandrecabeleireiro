@@ -8,7 +8,9 @@ export default function BrandPanel() {
     useEffect(() => { fetch('/api/admin/brand', { cache: 'no-store' }).then(r => { if (!r.ok)
         throw Error(); return r.json(); }).then(setBrand).catch(() => setMessage('Não foi possível carregar a apresentação.')); }, []);
     async function save(e) { e.preventDefault(); setBusy(true); try {
-        const r = await fetch('/api/admin/brand', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(brand) });
+        const details = { ...brand };
+        delete details.theme;
+        const r = await fetch('/api/admin/brand', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(details) });
         const v = await r.json();
         if (!r.ok)
             throw Error(v.error);
