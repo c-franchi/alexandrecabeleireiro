@@ -28,6 +28,6 @@ export default function AdminShell({ section, children, lockedSections = [], isP
       <nav aria-label="Menu administrativo">{items.filter(item => item.slug !== 'inicio' || isPlatformAdmin).map(item => { const Icon = item.icon, locked = lockedSections.includes(item.slug); return <a key={item.slug} href={`/admin/${item.slug}`} className={locked ? 'is-locked' : undefined} aria-current={section === item.slug ? 'page' : undefined}><Icon size={19}/>{item.label}{locked && <Lock size={15} className="nav-lock" aria-label="Fora do plano"/>}</a>; })}</nav>
       <div className="admin-side-bottom"><a href="/" className="admin-visit"><ExternalLink size={19}/>Ver site</a><Button type="button" onClick={() => void signOut()}><LogOut size={19}/>Sair</Button></div>
     </aside>
-    <main className="admin-main"><div className="admin-heading"><div><p className="eyebrow">GESTÃO DO SITE</p><h1>{sectionTitle(section)}</h1></div><div className="admin-heading-actions"><NotificationCenter /><a className="button outline admin-open-site" href="/">Ver site <ExternalLink size={17}/></a></div></div>{children}</main>
+    <main className="admin-main"><div className="admin-heading"><div><p className="eyebrow">GESTÃO DO SITE</p><h1>{sectionTitle(section)}</h1></div><div className="admin-heading-actions"><NotificationCenter isPlatformAdmin={isPlatformAdmin} /><a className="button outline admin-open-site" href="/">Ver site <ExternalLink size={17}/></a></div></div>{children}</main>
   </div>;
 }
