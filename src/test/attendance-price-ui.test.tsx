@@ -19,8 +19,8 @@ it('submits a described extra separately and shows the total before confirmation
   expect(screen.getByText(/65,00/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Salvar valor' }));
   await waitFor(() => expect(updated).toHaveBeenCalledOnce());
-  expect(api.mock.calls[0][0]).toBe('/api/admin/bookings');
-  expect(JSON.parse(api.mock.calls[0][1].body)).toEqual({ id: 'a', action: 'attendance-value', service_cents: 4500, extra_cents: 2000, extra_note: 'Pomada', version: null });
+  expect(api.mock.calls[0]![0]).toBe('/api/admin/bookings');
+  expect(JSON.parse(api.mock.calls[0]![1].body)).toEqual({ id: 'a', action: 'attendance-value', service_cents: 4500, extra_cents: 2000, extra_note: 'Pomada', version: null });
 });
 
 it('keeps the original starting price visible and hides the editor after payment', () => {
@@ -40,5 +40,5 @@ it('preserves the legacy quote when the optional column is not available', async
   fireEvent.change(screen.getByLabelText('Valor combinado (R$)'), { target: { value: '90,00' } });
   fireEvent.click(screen.getByRole('button', { name: 'Salvar valor' }));
   await waitFor(() => expect(api).toHaveBeenCalledOnce());
-  expect(JSON.parse(api.mock.calls[0][1].body)).toEqual({ id: 'a', action: 'quote', price_cents: 9000 });
+  expect(JSON.parse(api.mock.calls[0]![1].body)).toEqual({ id: 'a', action: 'quote', price_cents: 9000 });
 });

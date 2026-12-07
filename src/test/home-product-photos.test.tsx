@@ -31,20 +31,20 @@ function cards() {
 
 describe('home product photos', () => {
   it('uses the first catalog photo even when the old image key is null', () => {
-    const [card] = cards();
+    const [card] = cards() as [Element, Element, Element];
     const image = card.querySelector('img');
-    expect(image?.getAttribute('src')).toBe(site.products[0].image_urls[0]);
-    expect(image?.getAttribute('alt')).toBe(site.products[0].name);
+    expect(image?.getAttribute('src')).toBe(site.products[0]!.image_urls[0]!);
+    expect(image?.getAttribute('alt')).toBe(site.products[0]!.name);
     expect(card.getAttribute('href')).toBe('/loja');
   });
 
   it('falls back to the individual photo URL for older catalog responses', () => {
-    const [, card] = cards();
-    expect(card.querySelector('img')?.getAttribute('src')).toBe(site.products[1].image_url);
+    const [, card] = cards() as [Element, Element, Element];
+    expect(card.querySelector('img')?.getAttribute('src')).toBe(site.products[1]!.image_url);
   });
 
   it('keeps the placeholder for products without a photo', () => {
-    const [, , card] = cards();
+    const [, , card] = cards() as [Element, Element, Element];
     expect(card.querySelector('img')).toBeNull();
     expect(card.querySelector('.home-product-placeholder')).not.toBeNull();
   });
