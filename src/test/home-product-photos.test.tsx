@@ -59,3 +59,27 @@ it('shows a readable WhatsApp link in the homepage footer', async () => {
   expect(link?.textContent).toBe('Fale pelo WhatsApp');
   expect(link?.getAttribute('href')).toBe('https://wa.me/5516999990000');
 });
+
+it('renders configured Pix for Alexandre only, and hides it without configuration', async () => {
+  const { SiteProvider } = await import('@/imported/app/site-context');
+  const { defaultBrand } = await import('@/imported/lib/brand');
+  const { configuredSalonPix } = await import('@/lib/salon-pix.server');
+  const render = (brand = defaultBrand) => renderToStaticMarkup(<SiteProvider brand={brand} modules={[]}><Home /></SiteProvider>);
+  const data = site as typeof site & { salonPix?: ReturnType<typeof configuredSalonPix> };
+  try {
+    vi.stubEnv('ALEXANDRE_PUBLIC_PIX_KEY', '');
+    expect(configuredSalonPix(defaultBrand)).toBeNull();
+    expect(render()).not.toContain('Pix do salão');
+    vi.stubEnv('ALEXANDRE_PUBLIC_PIX_KEY', 'salon-fixture@example.com');
+    data.salonPix = configuredSalonPix(defaultBrand);
+    expect(data.salonPix?.code).toContain('salon-fixture@example.com');
+    const pix = new DOMParser().parseFromString(render(), 'text/html').querySelector('footer .salon-pix');
+    expect(pix?.querySelector('summary')?.textContent).toBe('Pix do salão');
+    expect(pix?.querySelector('img')?.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/);
+    expect(pix?.textContent).toContain('salon-fixture@example.com');
+    expect(render({ ...defaultBrand, siteUrl: 'https://outro-salao.example' })).not.toContain('Pix do salão');
+  } finally {
+    delete data.salonPix;
+    vi.unstubAllEnvs();
+  }
+});
