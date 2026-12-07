@@ -13,6 +13,7 @@
 @import "./styles/themes.css";
 @import "./styles/demo-management.css";
 @import "./styles/alexandre.css";
+@import "./styles/auth-screen.css";
 
 @custom-variant dark (&:is(.dark *));
 

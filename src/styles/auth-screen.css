@@ -1,0 +1,38 @@
+/* Auth screens have their own sizing; the booking and desktop header rules do not apply. */
+.salon-auth-frame {
+  min-block-size: 100svh;
+  display: block;
+  box-sizing: border-box;
+  padding-block: max(12px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+  padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+}
+.salon-auth-inner { inline-size: min(100%, 36rem); margin-inline: auto; }
+.salon-auth-header { display: flex; justify-content: center; align-items: center; margin: 0 0 14px; padding: 4px 0; }
+.salon-auth-brand { display: grid; place-items: center; inline-size: min(100%, 12rem); min-block-size: 44px; text-align: center; overflow-wrap: anywhere; }
+.salon-auth-brand img { inline-size: 100%; block-size: 44px; max-inline-size: 100%; object-fit: contain; object-position: center; }
+.salon-auth-content, .salon-auth-content .form-panel, .salon-auth-content form, .salon-auth-content label { min-inline-size: 0; }
+.salon-auth-content .form-panel { inline-size: 100%; margin: 0; padding: clamp(16px, 4vw, 28px); }
+.salon-auth-content h1 { font: 400 clamp(1.5rem, calc(1.1rem + 1.8vw), 2.125rem)/1.18 Georgia, serif; margin: 0 0 10px; overflow-wrap: anywhere; }
+.salon-auth-content p, .salon-auth-content .button { overflow-wrap: anywhere; }
+.salon-auth-content .form-panel > p { margin-bottom: 14px; }
+.salon-auth-content input:not([type=checkbox]) { inline-size: 100%; min-inline-size: 0; max-inline-size: 100%; min-block-size: 48px; font-size: 1rem; }
+.salon-auth-content input, .salon-auth-content button { scroll-margin-block: 16px; }
+.salon-auth-content .button, .salon-auth-footer a, .salon-auth-footer button { min-block-size: 44px; white-space: normal; }
+.salon-auth-content .account-access { margin: 14px 0 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.salon-auth-content .account-fields { min-inline-size: 0; }
+.salon-auth-content .account-fields .legal-acceptance { grid-template-columns: auto minmax(0, 1fr); }
+.salon-auth-content .account-fields .legal-acceptance span { overflow-wrap: anywhere; }
+.salon-auth-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-top: 10px; }
+.salon-auth-footer a { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.salon-auth-footer > :only-child { margin-inline-end: auto; }
+.salon-auth-denied { display: grid; gap: 10px; margin-top: 14px; }
+.salon-auth-denied .button { justify-content: center; text-align: center; }
+body:has(.salon-auth-frame) .floating-whatsapp { display: none; }
+@media (max-width: 480px) {
+  .salon-auth-content .form-panel { padding-inline: 16px; }
+  .salon-auth-brand img { block-size: 42px; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .salon-auth-frame { padding-block-start: max(8px, env(safe-area-inset-top, 0px)); }
+  .salon-auth-header { margin-bottom: 8px; padding: 0; }
+}

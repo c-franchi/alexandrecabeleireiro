@@ -1,11 +1,10 @@
-import './mobile-flow.css';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { apiFetch } from '@/imported/api-client';
 import { profileComplete } from '@/imported/lib/profile-completion';
 import Profile from '@/imported/app/cliente/profile';
 import SignOut from '@/imported/app/cliente/sign-out';
-import BrandLogo from '@/imported/app/site-context';
+import AuthScreen from '@/imported/app/auth-screen';
 import { Button } from '@/components/ui/button';
 
 export default function ProfileCompletionGate({ children }) {
@@ -23,11 +22,11 @@ export default function ProfileCompletionGate({ children }) {
   }});
   const recovering = typeof window !== 'undefined' && window.location.pathname === '/auth' && (new URLSearchParams(window.location.search).get('mode') === 'password' || window.location.hash.includes('type=recovery'));
   if (recovering) return children;
-  if (session.isPending || (session.data && profile.isPending)) return <main className="booking-page profile-completion-page"><div className="wrap profile-completion-content"><p role="status">Verificando seu perfil…</p></div></main>;
-  if (session.isError || (session.data && profile.isError)) return <main className="booking-page profile-completion-page"><div className="wrap profile-completion-content"><p role="alert">Não foi possível verificar seu perfil.</p><Button className="button" onClick={() => { void session.refetch(); void profile.refetch(); }}>Tentar novamente</Button><SignOut /></div></main>;
+  if (session.isPending || (session.data && profile.isPending)) return <AuthScreen view="profile-loading"><section className="form-panel"><p role="status">Verificando seu perfil…</p></section></AuthScreen>;
+  if (session.isError || (session.data && profile.isError)) return <AuthScreen view="profile-error" footer={<SignOut />}><section className="form-panel"><p role="alert">Não foi possível verificar seu perfil.</p><Button className="button" onClick={() => { if (session.isError) void session.refetch(); else void profile.refetch(); }}>Tentar novamente</Button></section></AuthScreen>;
   if (!session.data || profileComplete(profile.data)) return children;
-  return <main className="booking-page profile-completion-page"><header className="mini-header wrap profile-completion-top"><a href="/" className="client-brand" aria-label="Página inicial"><BrandLogo /></a></header><div className="wrap profile-completion-content"><Profile key={session.data.id} initialProfile={profile.data} required onSaved={async () => {
+  return <AuthScreen view="profile-required" footer={<SignOut />}><Profile key={session.data.id} initialProfile={profile.data} required onSaved={async () => {
     await queryClient.invalidateQueries({ queryKey: ['salon-profile', session.data.id] });
     await queryClient.invalidateQueries({ queryKey: ['salon-user'] });
-  }} /><SignOut /></div></main>;
+  }} /></AuthScreen>;
 }
