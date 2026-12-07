@@ -21,6 +21,7 @@ export type Database = {
           reason: string | null
           slot: string
         }
+        ComputedFields: never
         Insert: {
           date: string
           professional_id?: string
@@ -42,6 +43,7 @@ export type Database = {
           professional_id: string
           slot: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           date: string
@@ -66,6 +68,7 @@ export type Database = {
       }
       bookings: {
         Row: {
+          attendance_pricing: Json | null
           cancelled_at: string | null
           created_at: string
           date: string
@@ -83,7 +86,9 @@ export type Database = {
           time: string
           user_sub: string | null
         }
+        ComputedFields: never
         Insert: {
+          attendance_pricing?: Json | null
           cancelled_at?: string | null
           created_at: string
           date: string
@@ -102,6 +107,7 @@ export type Database = {
           user_sub?: string | null
         }
         Update: {
+          attendance_pricing?: Json | null
           cancelled_at?: string | null
           created_at?: string
           date?: string
@@ -143,6 +149,7 @@ export type Database = {
           void_reason: string | null
           voided_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actor: string
           amount_cents: number
@@ -184,6 +191,7 @@ export type Database = {
           request_key: string
           unit_cost_cents: number
         }
+        ComputedFields: never
         Insert: {
           actor_sub: string
           applied?: number
@@ -226,6 +234,7 @@ export type Database = {
           sender: string
           user_sub: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at: string
@@ -257,6 +266,7 @@ export type Database = {
           read_at: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at: string
@@ -297,6 +307,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           active?: number
           alt_text?: string
@@ -324,6 +335,7 @@ export type Database = {
           product_id: string | null
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           id: string
           image_key: string
@@ -356,6 +368,7 @@ export type Database = {
           quantity: number
           unit_price_cents: number
         }
+        ComputedFields: never
         Insert: {
           id: string
           is_preorder?: number
@@ -403,6 +416,7 @@ export type Database = {
           updated_at: string
           user_sub: string
         }
+        ComputedFields: never
         Insert: {
           booking_id: string
           created_at: string
@@ -445,6 +459,7 @@ export type Database = {
           sale_id: string
           unit_price_cents: number
         }
+        ComputedFields: never
         Insert: {
           id: string
           is_preorder?: number
@@ -497,6 +512,7 @@ export type Database = {
           updated_at: string
           user_sub: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at: string
           customer_email: string
@@ -547,6 +563,7 @@ export type Database = {
           unit_cost_cents: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: number
           allow_preorder?: number
@@ -588,11 +605,12 @@ export type Database = {
           id: string
           invite_email: string
           name: string
-          schedule: Json
+          schedule: NonNullable<Json>
           slug: string
           user_id: string | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           bio?: string
@@ -601,7 +619,7 @@ export type Database = {
           id?: string
           invite_email: string
           name: string
-          schedule?: Json
+          schedule?: NonNullable<Json>
           slug: string
           user_id?: string | null
           whatsapp?: string
@@ -614,7 +632,7 @@ export type Database = {
           id?: string
           invite_email?: string
           name?: string
-          schedule?: Json
+          schedule?: NonNullable<Json>
           slug?: string
           user_id?: string | null
           whatsapp?: string
@@ -630,6 +648,7 @@ export type Database = {
           original_sub: string | null
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -654,6 +673,7 @@ export type Database = {
           endpoint: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at: string
           endpoint: string
@@ -674,6 +694,7 @@ export type Database = {
           p256dh: string
           user_sub: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at: string
@@ -700,6 +721,7 @@ export type Database = {
           void_reason: string | null
           voided_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actor: string
           booking_id: string
@@ -735,6 +757,7 @@ export type Database = {
           service_id: string
           supply_id: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           quantity_milli: number
@@ -778,6 +801,7 @@ export type Database = {
           price_variable: number
           professional_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: number
           allow_in_person_payment?: number
@@ -811,6 +835,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -835,6 +860,7 @@ export type Database = {
           stock_before: number
           unit_cost_cents: number
         }
+        ComputedFields: never
         Insert: {
           actor_sub?: string | null
           created_at: string
@@ -881,6 +907,7 @@ export type Database = {
           unit_cost_cents: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           minimum_milli?: number
@@ -913,6 +940,7 @@ export type Database = {
           supply_id: string
           unit_cost_cents: number
         }
+        ComputedFields: never
         Insert: {
           actor: string
           completion_id?: string | null
@@ -958,6 +986,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -975,8 +1004,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_manage_plan: { Args: never; Returns: boolean }
-      current_plan: { Args: never; Returns: string }
+      can_manage_plan: { Args: Record<PropertyKey, never>; Returns: boolean }
+      current_plan: { Args: Record<PropertyKey, never>; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -984,7 +1013,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_professional_id: { Args: never; Returns: string }
+      my_professional_id: { Args: Record<PropertyKey, never>; Returns: string }
       plan_allows: { Args: { _module: string }; Returns: boolean }
       salon_block_interval: {
         Args: {
@@ -1037,7 +1066,7 @@ export type Database = {
         }
         Returns: string
       }
-      salon_expire_pix: { Args: never; Returns: undefined }
+      salon_expire_pix: { Args: Record<PropertyKey, never>; Returns: undefined }
       salon_inventory: {
         Args: {
           _cost: number
