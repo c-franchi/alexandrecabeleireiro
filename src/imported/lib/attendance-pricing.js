@@ -8,13 +8,24 @@ export function parseAttendanceMoney(value) {
     return Number.isSafeInteger(cents) && cents <= maxAttendanceCents ? cents : null;
 }
 
+export function reservedAttendancePrice(booking) {
+    return {
+        cents: booking.attendance_pricing?.reserved_cents ?? booking.price_cents,
+        variable: booking.attendance_pricing?.reserved_variable ?? Boolean(booking.price_variable),
+    };
+}
+
 export function attendanceValue(booking, input, version) {
     if (booking.status === 'CANCELLED' || booking.completion_id || booking.payment_method !== 'IN_PERSON' || booking.payment_status === 'PAID')
         return { error: 'Este atendimento não permite alterar o valor.', status: 409 };
     const previous = booking.attendance_pricing;
     if ((input.version ?? null) !== (previous?.version ?? null))
         return { error: 'O valor foi alterado em outra tela. Atualize a agenda antes de salvar.', status: 409 };
-    const { service_cents: service, extra_cents: extra = 0 } = input;
+    const reserved = reservedAttendancePrice(booking);
+    // Fixed-price appointments use their original booked amount even if a different
+    // amount is supplied. Variable services require an explicit negotiated value.
+    const service = reserved.variable ? input.service_cents : reserved.cents;
+    const { extra_cents: extra = 0 } = input;
     const note = typeof input.extra_note === 'string' ? input.extra_note.trim() : '';
     if (![service, extra].every(n => Number.isInteger(n) && n >= 0) || service <= 0 || service + extra > maxAttendanceCents)
         return { error: 'Informe valores válidos para o serviço e os extras.', status: 400 };
@@ -25,8 +36,8 @@ export function attendanceValue(booking, input, version) {
         price_variable: 0,
         attendance_pricing: {
             version,
-            reserved_cents: previous?.reserved_cents ?? booking.price_cents,
-            reserved_variable: previous?.reserved_variable ?? Boolean(booking.price_variable),
+            reserved_cents: reserved.cents,
+            reserved_variable: reserved.variable,
             service_cents: service,
             extra_cents: extra,
             extra_note: extra > 0 ? note : '',

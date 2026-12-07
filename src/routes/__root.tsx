@@ -5,6 +5,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -29,6 +30,7 @@ import { Button } from '@/components/ui/button';
 import { pwaIdentity } from '@/imported/lib/pwa-identity';
 import { demoNames } from '@/imported/lib/demo-admin';
 import { DemoAdminProvider } from '@/imported/app/admin/demo-state';
+import { AuthLoading } from '@/imported/app/auth-screen';
 import ProfileCompletionGate from '@/imported/app/profile-completion-gate';
 
 function NotFoundComponent() {
@@ -163,6 +165,7 @@ function RootComponent() {
 
 function SiteLayout() {
   const { data } = useSuspenseQuery(siteQuery);
+  const location = useRouterState({ select: state => state.location });
   const router = useRouter();
   const { queryClient } = Route.useRouteContext();
   useEffect(() => {
@@ -200,7 +203,9 @@ function SiteLayout() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
   }, [data.brand, demoTheme]);
-  const pages = demoTheme ? <Outlet /> : <ClientOnly fallback={<Outlet />}><ProfileCompletionGate><Outlet /></ProfileCompletionGate></ClientOnly>;
+  const privateEntry = /^\/(auth|cliente|admin)(\/|$)/.test(location.pathname)
+    || (location.pathname === '/agendar' && new URLSearchParams(location.searchStr).get('source') === 'pwa');
+  const pages = demoTheme ? <Outlet /> : <ClientOnly fallback={privateEntry ? <AuthLoading /> : <Outlet />}><ProfileCompletionGate><Outlet /></ProfileCompletionGate></ClientOnly>;
   return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} data-salon-palette={alexandrePalette ? 'alexandre' : undefined} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
 }
 

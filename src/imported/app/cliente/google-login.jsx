@@ -9,7 +9,7 @@ export default function GoogleLogin({redirectTo='/cliente',termsAccepted}){
  const consent=termsAccepted??accepted;
  async function login(provider){
   if(!consent){setError('Para entrar com Google, primeiro marque a caixa “Li e aceito os Termos de Serviço”.');const box=document.querySelector('.legal-acceptance input');box?.scrollIntoView({behavior:'smooth',block:'center'});box?.focus();return;}setBusy(true);setError('');
-  try{const safe=redirectTo.startsWith('/')&&!redirectTo.startsWith('//')?redirectTo:'/cliente';sessionStorage.setItem('salon-auth-return',safe);
+  try{const safe=redirectTo.startsWith('/')&&!redirectTo.startsWith('//')?redirectTo:'/cliente';try { sessionStorage.setItem('salon-auth-return',safe); } catch { /* callback can still open the client area */ }
    const result=await lovable.auth.signInWithOAuth(provider,{redirect_uri:window.location.origin+'/auth'});
    if(result.error)throw result.error;if(result.redirected)return;
    const {data}=await supabase.auth.getUser();if(data.user)window.location.assign(safe);

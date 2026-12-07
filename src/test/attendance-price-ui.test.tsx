@@ -14,6 +14,9 @@ it('submits a described extra separately and shows the total before confirmation
   api.mockResolvedValue(response(200, {}));
   render(<AttendancePrice booking={pending} updated={updated}/>);
   fireEvent.click(screen.getByText('Registrar valor final ou extra'));
+  expect(screen.queryByLabelText('Extras (R$)')).not.toBeInTheDocument();
+  expect(screen.queryByLabelText('Valor combinado (R$)')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Adicionar extra' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Extras (R$)' }), { target: { value: '20,00' } });
   fireEvent.change(screen.getByRole('textbox', { name: 'Descrição do extra' }), { target: { value: 'Pomada' } });
   expect(screen.getByText(/65,00/)).toBeInTheDocument();
@@ -41,4 +44,12 @@ it('preserves the legacy quote when the optional column is not available', async
   fireEvent.click(screen.getByRole('button', { name: 'Salvar valor' }));
   await waitFor(() => expect(api).toHaveBeenCalledOnce());
   expect(JSON.parse(api.mock.calls[0]![1].body)).toEqual({ id: 'a', action: 'quote', price_cents: 9000 });
+});
+
+it('shows a starting price without copying it into the negotiated price field', () => {
+  render(<AttendancePrice booking={{ ...pending, price_variable: 1, price_cents: 6000 }} updated={vi.fn()}/>);
+  fireEvent.click(screen.getByText('Definir valor combinado'));
+  expect(screen.getByText(/60,00/)).toBeVisible();
+  expect(screen.getByLabelText('Valor combinado (R$)')).toHaveValue('');
+  expect(screen.queryByText('Total do atendimento:')).not.toBeInTheDocument();
 });

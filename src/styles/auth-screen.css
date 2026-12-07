@@ -1,6 +1,8 @@
 /* Auth screens have their own sizing; the booking and desktop header rules do not apply. */
 .salon-auth-frame {
   min-block-size: 100svh;
+  min-block-size: calc(100svh / var(--auth-layout-scale, 1));
+  zoom: var(--auth-layout-scale, 1);
   display: block;
   box-sizing: border-box;
   padding-block: max(12px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
@@ -36,3 +38,8 @@ body:has(.salon-auth-frame) .floating-whatsapp { display: none; }
   .salon-auth-frame { padding-block-start: max(8px, env(safe-area-inset-top, 0px)); }
   .salon-auth-header { margin-bottom: 8px; padding: 0; }
 }
+
+.salon-auth-frame[data-auth-view="loading"] { display: grid; place-items: center; }
+.salon-auth-frame[data-auth-view="loading"] .salon-auth-inner { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.salon-auth-frame[data-auth-view="loading"] .booking-pending { border: 0; padding: 0; grid-template-columns: 1fr; gap: 8px; justify-items: center; font-size: 1rem; text-align: center; }
+.salon-auth-frame[data-auth-view="loading"] .booking-pending svg { width: 82px; height: 62px; }

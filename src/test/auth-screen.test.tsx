@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SiteProvider } from '@/imported/app/site-context';
 import AdminPage from '@/imported/app/admin/content';
+import { authViewportScale } from '@/imported/lib/pwa-auth-layout';
 import ProfileCompletionGate from '@/imported/app/profile-completion-gate';
 
 const { getUser, apiFetch, request, adminRendered } = vi.hoisted(() => ({
@@ -25,6 +26,20 @@ function show(view: React.ReactNode) {
 beforeEach(() => vi.resetAllMocks());
 
 describe('telas de acesso', () => {
+  it('uses only the scissors loader while the profile check is pending', () => {
+    getUser.mockReturnValue(new Promise(() => {}));
+    show(<ProfileCompletionGate><p>Conteúdo protegido</p></ProfileCompletionGate>);
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando…');
+    expect(screen.getByRole('status').querySelector('svg')).toBeInTheDocument();
+    expect(screen.queryByText(/Verificando|Acesso à conta/)).not.toBeInTheDocument();
+  });
+  it('compensates a desktop-width layout only for standalone phones', () => {
+    const phone = { standalone: true, touch: true, screenWidth: 393, layoutWidth: 980 };
+    expect(authViewportScale(phone)).toBeCloseTo(2.49);
+    expect(authViewportScale({ ...phone, layoutWidth: 393 })).toBe(1);
+    expect(authViewportScale({ ...phone, standalone: false })).toBe(1);
+    expect(authViewportScale({ ...phone, screenWidth: 820 })).toBe(1);
+  });
   it('keeps a regular customer out of management and offers compact branding and client recovery', async () => {
     getUser.mockResolvedValue({ data: { user: customer } });
     request.mockResolvedValue({ status: 200, body: { isAdmin: false } });

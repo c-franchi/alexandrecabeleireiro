@@ -15,6 +15,10 @@ describe('valor do atendimento', () => {
         expect(attendanceValue({ ...booking, ...change }, { service_cents: 4000, version: 'a' }, 'b').attendance_pricing).toMatchObject({ reserved_cents: 4500, extra_cents: 0, extra_note: '' });
         expect(attendanceValue({ ...booking, ...change }, { service_cents: 4000 }, 'b').status).toBe(409);
     });
+    it('prioritizes the booked fixed price when no extra was added', () => {
+        expect(attendanceValue(booking, { service_cents: 100 }, 'a')).toMatchObject({ price_cents: 4500, attendance_pricing: { service_cents: 4500, extra_cents: 0 } });
+        expect(attendanceValue(booking, { service_cents: 9999, extra_cents: 1200, extra_note: 'Barba' }, 'a')).toMatchObject({ price_cents: 5700 });
+    });
     it('distinguishes a blank quote from a starting price', () => {
         for (const price_cents of [0, 6000])
             expect(attendanceValue({ ...booking, price_cents, price_variable: 1 }, { service_cents: 8000 }, 'a')).toMatchObject({ price_cents: 8000, price_variable: 0, attendance_pricing: { reserved_cents: price_cents, reserved_variable: true } });
@@ -25,6 +29,6 @@ describe('valor do atendimento', () => {
     });
     it('rejects missing descriptions, negative or imprecise amounts, and total overflow', () => {
         for (const input of [{ service_cents: 4500, extra_cents: 20 }, { service_cents: 45.5 }, { service_cents: 0 }, { service_cents: 4500, extra_cents: -1 }, { service_cents: 10000000, extra_cents: 1, extra_note: 'X' }, { service_cents: 4500, extra_cents: 1, extra_note: 'X'.repeat(121) }])
-            expect(attendanceValue(booking, input, 'a').status).toBe(400);
+            expect(attendanceValue({ ...booking, price_variable: 1 }, input, 'a').status).toBe(400);
     });
 });
