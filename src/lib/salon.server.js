@@ -1,6 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 
-import {notifyBooking,notifyChat,recordOwnerNotice,deliverOwnerNotifications,pushPublicKey} from './salon-notifications.server';
+import {notifyBooking,notifyChat,recordOwnerNotice,deliverOwnerNotifications,pushPublicKey,sendEmail} from './salon-notifications.server';
 import {defaultBrand as defaults, resolveInstallationBrand} from '@/imported/lib/brand';
 import {availableTimes,parseSchedule,parseBookingRules,parseClosedInterval,parseBlocks,occupiedSlotsFor,validSchedule,validClosedInterval,validDate,salonTimeStamp,dayInSalon} from '@/imported/lib/booking';
 import {apiModule,canUse,planFrom,isPlan} from '@/imported/lib/plans';
@@ -11,6 +11,7 @@ import {profileComplete} from '@/imported/lib/profile-completion';
 import {bookingView,clientNoticePattern,getClientBookingNotices,labelBookingReceipts,makeBookingReceipt,markClientBookingNotice,readReceipt,recordClientBookingNotice,scopedReceiptKey,validReceiptKey} from './chat-booking-receipt.server';
 import {bookingIntentKind} from '@/imported/lib/chat-booking';
 import {planPortfolioMedia,portfolioImageUrls,savePortfolioMedia} from './portfolio-media.server';
+import {domainName,domainRequestPattern,professionalDomainRequest,professionalDomainRequests,resolveProfessionalDomainRequest,submitProfessionalDomainRequest} from './professional-domain.server';
 const ok=(body,status=200)=>({body,status});
 const fail=(message,status=400)=>ok({error:message},status);
 const now=()=>new Date().toISOString();
@@ -319,7 +320,14 @@ async function privateBody(request,context){const db=context.supabase,user=await
   }
   if(key==='schedule'&&!validSchedule(b))return fail('Horários inválidos.');if(key==='closed_interval'&&!validClosedInterval(b))return fail('Intervalo inválido.');if(key==='booking_rules'&&(!Number.isInteger(b.minHours)||b.minHours<0||b.minHours>168||!Number.isInteger(b.maxDays)||b.maxDays<1||b.maxDays>365||!Number.isInteger(b.cancelHours)||b.cancelHours<0||b.cancelHours>168))return fail('Confira os limites da agenda.');if(key==='pix'&&(!b.key?.trim()||b.key.length>77||!b.name?.trim()||b.name.length>25||!b.city?.trim()||b.city.length>15))return fail('Informe chave, nome e cidade Pix válidos.');return saveConfig(db,key,b);}
  if(path==='/api/admin/manual-bookings'&&method==='POST')return reserve(db,user,{...b,payment_method:'IN_PERSON'},true);
- if(path==='/api/admin/professionals')return professionalsAdmin(db,b,method);
+ if(path==='/api/admin/professionals/domain-request'){
+  if(method!=='POST')return fail('Método não permitido.',405);
+  if(!validReceiptKey(b.id))return fail('Selecione um profissional.');
+  const pro=await row(db.from('professionals').select('id,slug,name,custom_domain').eq('id',b.id));
+  if(!pro)return fail('Profissional não encontrado.',404);
+  return requestProfessionalDomain(pro,b);
+ }
+ if(path==='/api/admin/professionals')return professionalsAdmin(db,b,method,canManagePlan(user,isAdmin));
  if(path==='/api/admin/bookings'){if(method==='GET')return ok(await bookings(db,url.searchParams.get('month'),MAIN));if(method==='PATCH'){const own=await row(db.from('bookings').select('id').eq('id',b.id).eq('professional_id',MAIN));if(!own)return fail('Agendamento não encontrado.',404);return changeBooking(db,user,b,true);}if(method==='DELETE'){const id=url.searchParams.get('id'),booking=await row(db.from('bookings').select('status').eq('id',id));if(booking?.status!=='CANCELLED')return fail('Apenas reservas canceladas podem ser removidas.');const admin=await privileged();await write(admin.from('bookings').delete().eq('id',id));return ok({ok:true});}}
  if(path==='/api/admin/blocks'){const date=url.searchParams.get('date')||b.date;if(!validDate(date))return fail('Data inválida.');if(method==='GET')return ok(await rows(db.from('blocked_slots').select('slot,reason').eq('date',date).eq('professional_id',MAIN).order('slot')));if(method==='DELETE'){const slots=b.slots||[b.slot];if(!slots.length||slots.length>48||slots.some(s=>!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(s)))return fail('Intervalo inválido.');await write(db.from('blocked_slots').delete().eq('date',date).eq('professional_id',MAIN).in('slot',slots));return ok({ok:true});}if(!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(b.start||'')||!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(b.end||'')||b.start>=b.end)return fail('Intervalo inválido.');const duration=(Number(b.end.slice(0,2))*60+Number(b.end.slice(3)))-(Number(b.start.slice(0,2))*60+Number(b.start.slice(3)));if(duration>720)return fail('Intervalo muito longo.');const admin=await privileged();await write(admin.rpc('salon_block_interval',{_user:user.id,_date:date,_slots:occupiedSlotsFor(b.start,duration),_old:method==='PUT'?b.oldSlots:null}));return ok({ok:true});}
  if(path==='/api/admin/payments'){if(!['PAID','REJECTED'].includes(b.status))return fail('Situação inválida.');const admin=await privileged();const changed=await rows(admin.from('bookings').update({payment_status:b.status}).eq('id',b.id).eq('payment_method','PIX').neq('status','CANCELLED').in('payment_status',['REVIEW','REJECTED']).not('receipt_key','is',null).select('id'));if(changed.length){const booking=await row(admin.from('bookings').select('*,services(name)').eq('id',b.id));if(booking)await notifyBooking(booking,b.status==='PAID'?'paid':'rejected',`booking:${b.id}:payment:${b.status}`).catch(()=>{});return ok({ok:true});}return fail('Comprovante não disponível.',409);}
@@ -339,7 +347,7 @@ async function privateBody(request,context){const db=context.supabase,user=await
   const canConfigure=canManagePlan(user,isAdmin);
   if(method==='GET'){
    const fields=canConfigure?'*':'id,title,body,link,read_at,created_at,email_status';
-   const items=await rows(db.from('owner_notifications').select(fields).order('created_at',{ascending:false}).limit(200));
+   const items=await rows(db.from('owner_notifications').select(fields).not('id','like',domainRequestPattern).order('created_at',{ascending:false}).limit(200));
    const feed={items,unread:items.filter(i=>!i.read_at).length,total:items.length,readCount:items.filter(i=>i.read_at).length,hasMore:false};
    if(!canConfigure)return ok(feed);
    const settings=await config(db);
@@ -350,17 +358,17 @@ async function privateBody(request,context){const db=context.supabase,user=await
    if(!markAll&&(typeof b.id!=='string'||!b.id.trim()||b.id.length>300))return fail('Selecione um aviso válido.');
    // Shared salon inbox: only the verified salon admin can reach this branch.
    const inbox=await privileged(),readAt=now();
-   let update=inbox.from('owner_notifications').update({read_at:readAt},{count:'exact'}).is('read_at',null);
+   let update=inbox.from('owner_notifications').update({read_at:readAt},{count:'exact'}).not('id','like',domainRequestPattern).is('read_at',null);
    if(!markAll)update=update.eq('id',b.id);
    const {error,count}=await update;if(error)throw error;
    if(!markAll&&!count){
-    const existing=await row(inbox.from('owner_notifications').select('id,read_at').eq('id',b.id));
+    const existing=await row(inbox.from('owner_notifications').select('id,read_at').not('id','like',domainRequestPattern).eq('id',b.id));
     if(!existing)return fail('Aviso não encontrado.',404);
     if(!existing.read_at)return fail('Não foi possível salvar a leitura.',409);
     return ok({ok:true,readAt:existing.read_at,updated:0});
    }
    return ok({ok:true,readAt,updated:count||0});
-  }if(method==='DELETE'){let q=db.from('owner_notifications').delete();if(b.read)q=q.not('read_at','is',null);else if(Array.isArray(b.ids)&&b.ids.length<=100)q=q.in('id',b.ids);else return fail('Selecione as notificações.');await write(q);return ok({ok:true,deleted:0});}}
+  }if(method==='DELETE'){let q=db.from('owner_notifications').delete().not('id','like',domainRequestPattern);if(b.read)q=q.not('read_at','is',null);else if(Array.isArray(b.ids)&&b.ids.length<=100)q=q.in('id',b.ids);else return fail('Selecione as notificações.');await write(q);return ok({ok:true,deleted:0});}}
  return fail('Este recurso ainda aguarda a adaptação do projeto original.',501);
 }
 export async function privateDispatch(request,context){try{return await privateBody(request,context);}catch(error){console.error('Salon action failed',error?.code||'request');return fail(error instanceof Error&&!error.code?error.message:'Não foi possível concluir. Confira os dados e tente novamente.',409);}}
@@ -380,13 +388,55 @@ async function supplies(db,user,b,method){if(method==='GET')return ok({supplies:
 
 async function professionalFor(user){const admin=await privileged();let pro=await row(admin.from('professionals').select('*').eq('user_id',user.id));if(!pro&&user.email_confirmed_at&&user.email){const invited=await row(admin.from('professionals').select('*').is('user_id',null).eq('invite_email',user.email.toLowerCase()));if(invited){await write(admin.from('professionals').update({user_id:user.id}).eq('id',invited.id).is('user_id',null));pro={...invited,user_id:user.id};}}return pro?.active?pro:null;}
 export function validProfessional(b){return typeof b?.name==='string'&&b.name.trim().length>=2&&b.name.length<=80&&slugOk(b.slug)&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.invite_email||'')&&b.invite_email.length<=254;}
-const domainOk=v=>v===null||v===''||(typeof v==='string'&&v.length<=253&&/^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v));
-async function professionalsAdmin(db,b,method){if(method==='GET')return ok(await rows(db.from('professionals').select('id,slug,name,invite_email,user_id,custom_domain,active,created_at').order('created_at')));
- if(method==='POST'){const v={name:b?.name?.trim(),slug:String(b?.slug||'').trim().toLowerCase(),invite_email:String(b?.invite_email||'').trim().toLowerCase()};if(!validProfessional(v))return fail('Informe nome, e-mail e um endereço com letras minúsculas, números ou hífen.');const {error}=await db.from('professionals').insert({...v,active:false});if(error)return fail(error.code==='23505'?'Esse endereço ou e-mail já está em uso.':'Não foi possível cadastrar.',409);return ok({ok:true},201);}
- if(method==='PATCH'){if(!/^[\da-f-]{36}$/i.test(b?.id||''))return fail('Profissional inválido.');const values={};if(typeof b.active==='boolean')values.active=b.active;if(b.custom_domain!==undefined){const d=String(b.custom_domain||'').trim().toLowerCase();if(!domainOk(d))return fail('Domínio inválido.');values.custom_domain=d||null;}const {error}=await db.from('professionals').update(values).eq('id',b.id);if(error)return fail(error.code==='23505'?'Esse domínio já está em uso.':'Não foi possível salvar.',409);return ok({ok:true});}
- return fail('Método não permitido.',405);}
+async function requestProfessionalDomain(pro,b){
+ const desired=domainName(b.domain??'');
+ if(desired===null)return fail('Informe apenas o domínio desejado, por exemplo www.seudominio.com.br.');
+ if(desired&&desired===pro.custom_domain)return fail('Esse domínio já está cadastrado nesta página.',409);
+ const request=await submitProfessionalDomainRequest(await privileged(),pro,desired,sendEmail);
+ if(!request)return fail('Não foi possível confirmar o pedido.',409);
+ return ok({ok:true,request});
+}
+async function professionalsAdmin(db,b,method,developer){
+ if(method==='GET'){
+  const profiles=await rows(db.from('professionals').select('id,slug,name,invite_email,user_id,custom_domain,active,created_at').order('created_at'));
+  const requests=profiles.length?await professionalDomainRequests(await privileged(),profiles.map(p=>p.id)):{};
+  return ok(profiles.map(p=>({...p,domainRequest:requests[p.id]||null})));
+ }
+ if(method==='POST'){
+  if(b.custom_domain)return fail('O domínio próprio é configurado pelo desenvolvedor.',403);
+  const v={name:b?.name?.trim(),slug:String(b?.slug||'').trim().toLowerCase(),invite_email:String(b?.invite_email||'').trim().toLowerCase()};
+  if(!validProfessional(v))return fail('Informe nome, e-mail e um endereço com letras minúsculas, números ou hífen.');
+  const {error}=await db.from('professionals').insert({...v,active:false});
+  if(error)return fail(error.code==='23505'?'Esse endereço ou e-mail já está em uso.':'Não foi possível cadastrar.',409);
+  return ok({ok:true},201);
+ }
+ if(method==='PATCH'){
+  if(!validReceiptKey(b.id))return fail('Profissional inválido.');
+  if(b.custom_domain!==undefined){
+   if(!developer)return fail('Somente o desenvolvedor pode configurar o domínio próprio.',403);
+   if(typeof b.active==='boolean')return fail('Salve a configuração do domínio separadamente.');
+   const d=domainName(b.custom_domain??'');
+   if(d===null)return fail('Domínio inválido.');
+   if(d&&b.dns_ready!==true)return fail('Configure o DNS e vincule o domínio na hospedagem antes de salvá-lo.');
+   const admin=await privileged();
+   const {data,error}=await admin.from('professionals').update({custom_domain:d||null}).eq('id',b.id).select('id').maybeSingle();
+   if(error)return fail(error.code==='23505'?'Esse domínio já está em uso.':'Não foi possível salvar o domínio.',409);
+   if(!data)return fail('Profissional não encontrado.',404);
+   if(d)await resolveProfessionalDomainRequest(admin,b.id).catch(error=>console.error('Domain request status not updated',error?.code||'write'));
+   return ok({ok:true});
+  }
+  if(typeof b.active!=='boolean')return fail('Nenhuma alteração informada.');
+  await write(db.from('professionals').update({active:b.active}).eq('id',b.id));return ok({ok:true});
+ }
+ return fail('Método não permitido.',405);
+}
 async function professionalBody(db,user,pro,path,method,b,url){const pid=pro.id;
- if(path==='/api/pro/profile'){if(method==='GET')return ok({name:pro.name,bio:pro.bio,whatsapp:pro.whatsapp,slug:pro.slug,schedule:pro.schedule||{}});const values={};if(b.name!==undefined){if(typeof b.name!=='string'||b.name.trim().length<2||b.name.length>80)return fail('Nome inválido.');values.name=b.name.trim();}if(b.bio!==undefined){if(typeof b.bio!=='string'||b.bio.length>600)return fail('Apresentação muito longa.');values.bio=b.bio;}if(b.whatsapp!==undefined){if(typeof b.whatsapp!=='string'||!/^\d{0,15}$/.test(b.whatsapp))return fail('WhatsApp inválido: use só números com DDI e DDD.');values.whatsapp=b.whatsapp;}if(b.schedule!==undefined){if(!validSchedule(b.schedule))return fail('Horários inválidos.');values.schedule=b.schedule;}await write(db.from('professionals').update(values).eq('id',pid));return ok({ok:true});}
+ if(path==='/api/pro/domain-request'){
+  if(method==='GET')return ok({domain:pro.custom_domain||'',request:await professionalDomainRequest(await privileged(),pid)});
+  if(method==='POST')return requestProfessionalDomain(pro,b);
+  return fail('Método não permitido.',405);
+ }
+ if(path==='/api/pro/profile'){if(method==='GET')return ok({name:pro.name,bio:pro.bio,whatsapp:pro.whatsapp,slug:pro.slug,schedule:pro.schedule||{}});if(b.custom_domain!==undefined)return fail('Somente o desenvolvedor pode configurar o domínio próprio.',403);const values={};if(b.name!==undefined){if(typeof b.name!=='string'||b.name.trim().length<2||b.name.length>80)return fail('Nome inválido.');values.name=b.name.trim();}if(b.bio!==undefined){if(typeof b.bio!=='string'||b.bio.length>600)return fail('Apresentação muito longa.');values.bio=b.bio;}if(b.whatsapp!==undefined){if(typeof b.whatsapp!=='string'||!/^\d{0,15}$/.test(b.whatsapp))return fail('WhatsApp inválido: use só números com DDI e DDD.');values.whatsapp=b.whatsapp;}if(b.schedule!==undefined){if(!validSchedule(b.schedule))return fail('Horários inválidos.');values.schedule=b.schedule;}await write(db.from('professionals').update(values).eq('id',pid));return ok({ok:true});}
  if(path==='/api/pro/services'){if(method==='GET')return ok(await rows(db.from('services').select('*').eq('professional_id',pid).order('name')));if(method==='POST'){if(!goodService(b))return fail('Informe nome, duração em blocos de 15 minutos e preço válidos.');await write(db.from('services').insert({id:crypto.randomUUID(),professional_id:pid,name:b.name.trim(),description:b.description||null,icon:b.icon||'scissors',duration_min:b.duration_min,price_cents:b.price_cents,price_variable:b.price_variable?1:0,allow_in_person_payment:1}));return ok({ok:true},201);}if(method==='PATCH'){await write(db.from('services').update({active:b.active?1:0}).eq('id',b.id).eq('professional_id',pid));return ok({ok:true});}}
  if(path==='/api/pro/bookings'){if(method==='GET')return ok(await bookings(db,url.searchParams.get('month'),pid));if(method==='PATCH'){const own=await row(db.from('bookings').select('id').eq('id',b.id).eq('professional_id',pid));if(!own)return fail('Agendamento não encontrado.',404);return changeBooking(db,user,b,true);}}
  return fail('Recurso não encontrado.',404);}

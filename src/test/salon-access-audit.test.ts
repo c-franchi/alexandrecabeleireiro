@@ -19,7 +19,7 @@ function mockDb(data: Record<string, Record<string, unknown>[]>, email = 'salon@
         select: (columns: string) => { select(table, columns); return query; },
         eq: (key: string, value: unknown) => { records = records.filter(r => r[key] === value); return query; },
         in: (key: string, values: unknown[]) => { records = records.filter(r => values.includes(r[key])); return query; },
-        order: () => query,
+        not: () => query, order: () => query,
         limit: () => query,
         maybeSingle: async () => ({ data: table === 'profiles'
           ? { name: 'Pessoa de teste', phone: '16999887766' }

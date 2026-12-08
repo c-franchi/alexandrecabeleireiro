@@ -11,7 +11,7 @@ import {notifyBooking, notifyChat, sendEmail, sendPush, reminderJob} from '@/lib
 const booking = {id:'test-booking',user_sub:'test-customer',name:'Pessoa Fictícia',date:'2026-12-01',time:'10:00',services:{name:'Corte Masculino'},payment_status:'PENDING'};
 function query(data: unknown, error: unknown = null) {
   const q: Record<string, unknown> = {};
-  for (const name of ['select','eq','in','lt','gte','lte','is','order','limit','insert','upsert','update','delete']) q[name] = vi.fn(() => q);
+  for (const name of ['select','eq','in','lt','gte','lte','is','order','limit','not','like','insert','upsert','update','delete']) q[name] = vi.fn(() => q);
   q['maybeSingle'] = vi.fn(async () => ({data,error}));
   q['then'] = (resolve: (r: unknown) => unknown) => Promise.resolve({data,error}).then(resolve);
   return q;

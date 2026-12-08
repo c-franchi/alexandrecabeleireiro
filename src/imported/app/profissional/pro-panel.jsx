@@ -4,6 +4,7 @@ import { apiFetch as fetch } from '@/imported/api-client';
 import AccountAccess from '@/imported/app/cliente/account-access';
 import BookingCalendar from '@/imported/app/admin/booking-calendar';
 import { ApiBase } from '@/imported/app/admin/api-base';
+import DomainRequest from './domain-request';
 import { durationLabel, servicePriceLabel } from '@/imported/lib/booking';
 const days = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const slots = Array.from({ length: 96 }, (_, i) => `${String(Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
@@ -44,11 +45,11 @@ function ProProfile() {
     if (!p) return <p role="status">Carregando...</p>;
     const setDay = (d, v) => setP({ ...p, schedule: { ...p.schedule, [d]: v } });
     async function save(e) { e.preventDefault(); const r = await fetch('/api/pro/profile', json('PUT', { name: p.name, bio: p.bio, whatsapp: p.whatsapp, schedule: p.schedule })); const d = await r.json(); setMsg(r.ok ? 'Salvo.' : d.error); }
-    return <form className="form-panel full stack" onSubmit={save}><h2>Minha página e horários</h2>
+    return <section className="form-panel full stack"><form className="stack" onSubmit={save}><h2>Minha página e horários</h2>
       <label>Nome exibido<input required minLength={2} maxLength={80} value={p.name} onChange={e => setP({ ...p, name: e.target.value })}/></label>
       <label>Breve apresentação<textarea maxLength={600} value={p.bio} onChange={e => setP({ ...p, bio: e.target.value })} placeholder="Conte em poucas linhas sua experiência e especialidades."/></label>
       <label>WhatsApp (só números, com 55 e DDD)<input inputMode="numeric" maxLength={15} value={p.whatsapp} onChange={e => setP({ ...p, whatsapp: e.target.value.replace(/\D/g, '') })} placeholder="5516999999999"/></label>
       <fieldset className="pro-hours"><legend>Horário de atendimento</legend>{days.map((label, d) => { const range = p.schedule?.[d]; return <div key={d} className="pro-hour-row"><label className="admin-checkbox"><input type="checkbox" checked={Boolean(range)} onChange={e => setDay(d, e.target.checked ? ['09:00', '18:00'] : null)}/>{label}</label>{range ? <><select aria-label={`${label} início`} value={range[0]} onChange={e => setDay(d, [e.target.value, range[1]])}>{slots.map(s => <option key={s}>{s}</option>)}</select><select aria-label={`${label} fim`} value={range[1]} onChange={e => setDay(d, [range[0], e.target.value])}>{slots.map(s => <option key={s}>{s}</option>)}</select></> : <span className="muted">Fechado</span>}</div>; })}</fieldset>
       <Button type="submit">Salvar</Button>{msg && <p role="status" className="account-notice">{msg}</p>}
-    </form>;
+    </form><DomainRequest/></section>;
 }

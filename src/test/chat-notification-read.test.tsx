@@ -66,7 +66,7 @@ function inbox(){
      update: (values:{read_at:string},options:{count:string})=>{update(values,options);readAt=values.read_at;return query;},
      is:(field:string)=>{if(field==='read_at')items=items.filter(row=>!row.read_at);return query;},
      eq:(_field:string,id:string)=>{items=items.filter(row=>row.id===id);return query;},
-     select:()=>query,
+     select:()=>query,not:()=>query,
      maybeSingle:async()=>({data:items[0]||null}),
      then:(resolve:(value:object)=>void)=>{items.forEach(item=>item.read_at=readAt);resolve({count:items.length,error:null});},
    };

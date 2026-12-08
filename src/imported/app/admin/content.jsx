@@ -26,6 +26,6 @@ function RealAdmin({section}){const {plan}=useSite();const call=useServerFn(prot
  return <AdminShell section={section} lockedSections={lockedSections} lockedPlan={requiredPlanFor} isPlatformAdmin={isPlatformAdmin}>
    {section==='inicio'&&!isPlatformAdmin
      ? <section className="form-panel"><p role="alert">A configuração inicial é exclusiva da administração da plataforma.</p><a href="/admin/configuracoes">Ir para Configurações</a></section>
-     : lockedSections.includes(section)?<LockedSection plan={requiredPlanFor(section)}/>:<AdminPanel section={section}/>}
+     : lockedSections.includes(section)?<LockedSection plan={requiredPlanFor(section)}/>:<AdminPanel section={section} isPlatformAdmin={isPlatformAdmin}/>}
  </AdminShell>;
 }
