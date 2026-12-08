@@ -744,3 +744,17 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
  .client-welcome-actions { gap:.45rem; }
  .client-inbox-panel { right:auto; left:0; }
 }
+
+.portfolio-pair { position:absolute; inset:0; }
+.portfolio-pair img { position:absolute; inset:0; opacity:0; transition:opacity .25s ease; }
+.portfolio-pair img.active { opacity:1; }
+.portfolio-pair-bar { position:absolute; inset:10px 10px auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+.portfolio-pair-label,.portfolio-pair-buttons button { padding:.4rem .6rem; color:#fff; background:#151515eb; border-radius:6px; font-size:.82rem; line-height:1.25; font-weight:650; }
+.portfolio-pair-buttons { display:flex; flex-wrap:wrap; gap:.35rem; }
+.portfolio-pair-buttons button { min-height:36px; border:1px solid #aaa; }
+.portfolio-pair-buttons button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.portfolio-image-unavailable { height:100%; display:grid; place-items:center; padding:1rem; text-align:center; }
+.portfolio-photo-input { min-width:0; }
+.portfolio-photo-input input { width:100%; min-width:0; }
+.portfolio-photo-preview { max-width:128px; height:84px; border-radius:6px; object-fit:cover; }
+@media(prefers-reduced-motion:reduce) { .portfolio-pair img { transition:none; } }

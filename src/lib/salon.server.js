@@ -10,6 +10,7 @@ import {attendanceValue,maxAttendanceCents} from '@/imported/lib/attendance-pric
 import {profileComplete} from '@/imported/lib/profile-completion';
 import {bookingView,clientNoticePattern,getClientBookingNotices,labelBookingReceipts,makeBookingReceipt,markClientBookingNotice,readReceipt,recordClientBookingNotice,scopedReceiptKey,validReceiptKey} from './chat-booking-receipt.server';
 import {bookingIntentKind} from '@/imported/lib/chat-booking';
+import {planPortfolioMedia,portfolioImageUrls,savePortfolioMedia} from './portfolio-media.server';
 const ok=(body,status=200)=>({body,status});
 const fail=(message,status=400)=>ok({error:message},status);
 const now=()=>new Date().toISOString();
@@ -32,14 +33,19 @@ async function catalogProducts(db){
   image_urls:p.image_urls,image_url:p.image_url,
  }));
 }
-async function portfolioPhotos(db,items){const admin=await privileged();return Promise.all(items.map(async item=>{const {data}=await admin.storage.from('salon-media').createSignedUrl(item.image_key,3600);return {...item,image_url:data?.signedUrl||null};}));}
+async function portfolioPhotos(items){
+ if(!items.length)return [];
+ const admin=await privileged(),bucket=admin.storage.from('salon-media');
+ const sign=async key=>{const {data}=await bucket.createSignedUrl(key,3600);return data?.signedUrl||null;};
+ return Promise.all(items.map(async ({image_key,...item})=>({...item,...await portfolioImageUrls(image_key,sign)})));
+}
 async function occupied(db,date,pid=MAIN){return (await rows(db.rpc('salon_occupancy',{_date:date,_pid:pid}))).map(r=>r.slot);}
 async function availabilityContext(db,service,settings){const chosen=await row(db.from('services').select('*').eq('id',service).eq('active',1));if(!chosen)return null;const pid=chosen.professional_id||MAIN;let schedule=settings.schedule||{},closed=settings.closed_interval||undefined;if(pid!==MAIN){const pro=await activePro(pid);if(!pro)return null;schedule=pro.schedule||{};closed=undefined;}return {chosen,pid,schedule,closed};}
 function timesFor(ctx,date,used,settings){return availableTimes(date,ctx.chosen.duration_min,ctx.schedule,used,settings.booking_rules||undefined,parseBlocks(ctx.chosen.interleaved_blocks,ctx.chosen.duration_min),ctx.closed);}
 async function availability(db,service,date,settings,exclude){const ctx=await availabilityContext(db,service,settings);if(!ctx)return [];const {chosen,pid,schedule,closed}=ctx;let used=await occupied(db,date,pid);if(exclude){const admin=await privileged();const own=await rows(admin.from('booked_slots').select('slot').eq('booking_id',exclude).eq('date',date));used=used.filter(s=>!own.some(r=>r.slot===s));}return availableTimes(date,chosen.duration_min,schedule,new Set(used),settings.booking_rules||undefined,parseBlocks(chosen.interleaved_blocks,chosen.duration_min),closed);}
 async function publicBody(request){const db=client(),url=new URL(request.path,'https://local.app'),path=url.pathname;
  if(request.method!=='GET'&&!(request.method==='POST'&&path==='/api/cliente/orders'))return fail('Acesso negado.',403);
- if(path==='/api/site'){const [settings,services,products,portfolio]=await Promise.all([config(db),rows(db.from('services').select('*').eq('active',1).eq('professional_id',MAIN).order('name')),catalogProducts(db),rows(db.from('portfolio').select('*').eq('active',1).order('sort_order'))]);return ok({brand:resolveInstallationBrand(settings),services,products,portfolio:await portfolioPhotos(db,portfolio),plan:planFrom(settings)});}
+ if(path==='/api/site'){const [settings,services,products,portfolio]=await Promise.all([config(db),rows(db.from('services').select('*').eq('active',1).eq('professional_id',MAIN).order('name')),catalogProducts(db),rows(db.from('portfolio').select('*').eq('active',1).order('sort_order'))]);return ok({brand:resolveInstallationBrand(settings),services,products,portfolio:await portfolioPhotos(portfolio),plan:planFrom(settings)});}
  if(path==='/api/services'){const slug=url.searchParams.get('pro');let pid=MAIN;if(slug){const admin=await privileged();const pro=await row(admin.from('professionals').select('id').eq('slug',slug).eq('active',true));if(!pro)return ok([]);pid=pro.id;}return ok(await rows(db.from('services').select('*').eq('active',1).eq('professional_id',pid).order('name')));}
  if(path==='/api/pro-site'){const slug=url.searchParams.get('slug'),host=(url.searchParams.get('host')||'').toLowerCase().replace(/:\d+$/,'');const admin=await privileged();let q=admin.from('professionals').select('id,slug,name,bio,whatsapp').eq('active',true);if(slug)q=q.eq('slug',slug);else if(host)q=q.eq('custom_domain',host);else return fail('Profissional não encontrado.',404);const pro=await row(q);if(!pro)return fail('Profissional não encontrado.',404);const services=await rows(db.from('services').select('*').eq('active',1).eq('professional_id',pro.id).order('name'));const {id,...open}=pro;return ok({professional:open,services});}
  if(path==='/api/store')return ok(await catalogProducts(db));
@@ -148,6 +154,55 @@ async function changeAttendancePrice(booking,user,b){
  return ok({ok:true});
 }
 async function upload(db,file,bucket,prefix){if(!file||!['image/jpeg','image/png','image/webp',...(bucket==='salon-receipts'?['application/pdf']:[])].includes(file.type))throw Error('Formato de arquivo inválido.');const bytes=Uint8Array.from(atob(file.base64),c=>c.charCodeAt(0));if(bytes.length>8*1024*1024)throw Error('Máximo de 8 MB por arquivo.');const key=prefix+'/'+crypto.randomUUID();await write(db.storage.from(bucket).upload(key,bytes,{contentType:file.type}));return key;}
+async function managePortfolio(db,method,b){
+ if(method==='GET')return ok(await portfolioPhotos(await rows(db.from('portfolio').select('*').order('sort_order'))));
+ if(method==='DELETE'){
+  if(typeof b.id!=='string'||!b.id)return fail('Selecione um trabalho.');
+  await write(db.from('portfolio').delete().eq('id',b.id));return ok({ok:true});
+ }
+ if(method!=='POST'&&method!=='PATCH')return fail('Método não permitido.',405);
+ const editing=method==='PATCH';
+ if(editing&&(typeof b.id!=='string'||!b.id))return fail('Selecione um trabalho.');
+ const id=editing?b.id:crypto.randomUUID(),existing=editing?await row(db.from('portfolio').select('id,image_key').eq('id',id)):null;
+ if(editing&&!existing)return fail('Trabalho não encontrado.',404);
+ const values={};
+ if(b.title!==undefined||!editing){
+  if(typeof b.title!=='string'||!b.title.trim()||b.title.length>100)return fail('Informe um título de até 100 caracteres.');
+  values.title=b.title.trim();
+ }
+ if(b.category!==undefined||!editing){
+  if(b.category!==undefined&&(typeof b.category!=='string'||b.category.length>60))return fail('Informe uma categoria de até 60 caracteres.');
+  values.category=b.category?.trim()||'';
+ }
+ const alt=b.alt_text??b.alt;
+ if(alt!==undefined||!editing){
+  if(alt!==undefined&&(typeof alt!=='string'||alt.length>200))return fail('A descrição da imagem deve ter até 200 caracteres.');
+  values.alt_text=alt?.trim()||(!editing?values.title:'');
+ }
+ if(b.sort_order!==undefined||!editing){
+  const order=Number(b.sort_order??0);
+  if(!Number.isInteger(order)||Math.abs(order)>10000)return fail('Confira a ordem de exibição.');
+  values.sort_order=order;
+ }
+ if(editing&&b.active!==undefined) values.active=b.active===true||b.active===1||b.active==='true'||b.active==='1'?1:0;
+ let plan;
+ try{plan=planPortfolioMedia(b,existing?.image_key);}catch(error){return fail(error.message);}
+ const added=[];let writing=false;
+ try{
+  if(plan)values.image_key=await savePortfolioMedia(plan,file=>upload(db,file,'salon-media',id),added);
+  writing=true;
+  if(editing){
+   let update=db.from('portfolio').update(values).eq('id',id);
+   if(plan)update=update.eq('image_key',existing.image_key);
+   const saved=await row(update.select('id'));
+   if(!saved)throw Error('O trabalho foi alterado em outra tela. Reabra a edição e tente de novo.');
+  }else await write(db.from('portfolio').insert({id,...values}));
+  return ok({ok:true,id});
+ }catch(error){
+  if(!writing&&added.length)try{await db.storage.from('salon-media').remove(added);}catch{/* Do not remove any pre-existing photos. */}
+  throw error;
+ }
+}
 async function privateBody(request,context){const db=context.supabase,user=await userDetails(context),url=new URL(request.path,'https://local.app'),path=url.pathname,b=request.body||{},method=request.method;const {data:isAdmin}=await db.rpc('has_role',{_user_id:user.id,_role:'admin'});
  const profile=await row(db.from('profiles').select('name,phone,email').eq('id',user.id));
  if(path!=='/api/session'&&path!=='/api/cliente/profile'&&!profileComplete(profile))return ok({error:'Complete seu perfil com nome e telefone com DDD antes de continuar.',code:'PROFILE_INCOMPLETE'},403);
@@ -279,7 +334,7 @@ async function privateBody(request,context){const db=context.supabase,user=await
  if(path==='/api/admin/inventory'){if(method==='GET')return ok({products:await rows(db.from('products').select('*').order('name')),movements:await rows(db.from('stock_movements').select('*,products(name)').order('created_at',{ascending:false}).limit(100))});if(!Number.isInteger(b.quantity)||b.quantity<0||!['PURCHASE','LOSS','COUNT'].includes(b.kind)||typeof b.note!=='string'||b.note.trim().length<3)return fail('Confira quantidade e motivo.');const admin=await privileged();await write(admin.rpc('salon_inventory',{_user:user.id,_product:b.product_id,_kind:b.kind==='PURCHASE'?'ENTRY':b.kind==='COUNT'?'ADJUST':b.kind,_quantity:b.quantity,_cost:b.unit_cost_cents||0,_note:b.note,_request:b.request_key}));return ok({ok:true});}
  if(path==='/api/admin/finance')return finance(db,user,b,method,url.searchParams.get('month'));
  if(path==='/api/admin/supplies')return supplies(db,user,b,method);
- if(path==='/api/admin/portfolio'){if(method==='GET')return ok(await portfolioPhotos(db,await rows(db.from('portfolio').select('*').order('sort_order'))));if(method==='DELETE'){await write(db.from('portfolio').delete().eq('id',b.id));return ok({ok:true});}if(method==='PATCH'){const values={};for(const k of ['title','category','alt_text','sort_order'])if(b[k]!==undefined)values[k]=b[k];if(b.active!==undefined)values.active=b.active?1:0;await write(db.from('portfolio').update(values).eq('id',b.id));return ok({ok:true});}if(!b.title?.trim())return fail('Informe um título.');const id=crypto.randomUUID(),key=await upload(db,b.file||b.image,'salon-media',id);await write(db.from('portfolio').insert({id,title:b.title,category:b.category||'',alt_text:b.alt_text||b.alt||b.title,image_key:key,sort_order:Number(b.sort_order)||0}));return ok({ok:true});}
+ if(path==='/api/admin/portfolio')return managePortfolio(db,method,b);
  if(path==='/api/admin/notifications'){
   const canConfigure=canManagePlan(user,isAdmin);
   if(method==='GET'){
