@@ -22,8 +22,8 @@ it('recognizes scheduling requests in Portuguese, but not negations or product c
  expect(bookingsForRequest([booking,{...booking,id:'future-new',created_at:'2026-12-09T04:00:00Z'},{...booking,id:'cancelled',status:'CANCELLED'},{...booking,id:'past',date:'2025-01-01'}],message)).toEqual([booking]);
 });
 it('clears the duplicate draft while saving and enables actions only after actual save',async()=>{
- let finish!: (result:Response)=>void;
- mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?new Promise<Response>(resolve=>{finish=resolve;}):reply([]));
+ let finish!: (result:Response)=>void, generatedId='';
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string,body?:string})=>opts?.method==='POST'?new Promise<Response>(resolve=>{finish=resolve;generatedId=JSON.parse(opts.body!).message_id;}):reply([]));
  render(<ClientChat bookings={[booking]} />);
  const box=screen.getByRole('textbox',{name:'Sua mensagem'});
  fireEvent.change(box,{target:{value:message.body}});
@@ -32,20 +32,20 @@ it('clears the duplicate draft while saving and enables actions only after actua
  expect(box).toBeDisabled();
  expect(screen.getByText(message.body)).toBeVisible();
  expect(screen.queryByRole('button',{name:'Reagendar'})).not.toBeInTheDocument();
- await act(async()=>finish(reply({ok:true,message})));
+ await act(async()=>finish(reply({ok:true,message:{...message,id:generatedId}})));
  expect(screen.getByText('Mensagem enviada.')).toBeVisible();
  expect(screen.getByRole('button',{name:'Reagendar'})).toBeVisible();
 });
 it('restores a failed draft and reuses its id on retry without showing sent',async()=>{
- mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?reply({error:'Falha de rede'},503):reply([]));
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?reply({error:'Envio não aceito'},409):reply([]));
  render(<ClientChat bookings={[booking]} />);
  const box=screen.getByRole('textbox',{name:'Sua mensagem'}), send=screen.getByRole('button',{name:'Enviar mensagem'});
  fireEvent.change(box,{target:{value:message.body}});
  fireEvent.click(send);
- expect(await screen.findByText('Falha de rede')).toBeVisible();
+ expect(await screen.findByText('Envio não aceito')).toBeVisible();
  expect(box).toHaveValue(message.body);
  fireEvent.click(send);
- await screen.findByText('Falha de rede');
+ await screen.findByText('Envio não aceito');
  const posts=mocks.api.mock.calls.filter(([,options])=>options?.method==='POST');
  expect(posts).toHaveLength(2);
  expect(JSON.parse(posts[0]![1].body).message_id).toBe(JSON.parse(posts[1]![1].body).message_id);
@@ -120,4 +120,37 @@ it('does not allow switching the chat booking to a different client or bypassing
  expect((await privateDispatch(data,{supabase:dbFor(true,[other])})).status).toBe(404);
  expect((await privateDispatch(data,{supabase:dbFor(true,[{...other,user_sub:'client',professional_id:'other-salon-professional'}])})).status).toBe(404);
  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+
+it('recognizes a saved message when the network dropped the send response instead of sending it again',async()=>{
+ let stored: typeof message|undefined;
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string,body?:string})=>{
+   if(opts?.method==='POST'){
+     const request=JSON.parse(opts.body!);
+     stored={...message,id:request.message_id,body:request.body};
+     return reply({error:'Failed to fetch'},500);
+   }
+   return reply(stored?[stored]:[]);
+ });
+ render(<ClientChat/>);
+ fireEvent.change(screen.getByRole('textbox',{name:'Sua mensagem'}),{target:{value:'Mensagem de teste'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ expect(await screen.findByText('Mensagem enviada.')).toBeVisible();
+ expect(screen.getAllByText('Mensagem de teste')).toHaveLength(1);
+ expect(mocks.api.mock.calls.filter(([,options])=>options?.method==='POST')).toHaveLength(1);
+});
+it('keeps the draft and makes a manual retry use the same ID when the network cannot confirm',async()=>{
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?reply({error:'Failed to fetch'},500):reply([]));
+ render(<ClientChat/>);
+ const box=screen.getByRole('textbox',{name:'Sua mensagem'}), send=screen.getByRole('button',{name:'Enviar mensagem'});
+ fireEvent.change(box,{target:{value:'Mensagem sem confirmação'}});
+ fireEvent.click(send);
+ const status='Não consegui confirmar o envio. Seu texto foi preservado; tente enviar novamente.';
+ expect(await screen.findByText(status)).toBeVisible();
+ expect(box).toHaveValue('Mensagem sem confirmação');
+ expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
+ fireEvent.click(send);
+ await screen.findByText(status);
+ const [first,second]=mocks.api.mock.calls.filter(([,options])=>options?.method==='POST');
+ expect(JSON.parse(first![1].body).message_id).toBe(JSON.parse(second![1].body).message_id);
 });

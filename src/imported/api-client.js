@@ -21,6 +21,6 @@ export async function apiFetch(input,options={}){
  const body=await encodeBody(options.body); const data={path,method,...(body===undefined?{}:{body})};
  const publicPaths=['/api/site','/api/pro-site','/api/services','/api/store','/api/availability'];
  const {data:session}=await supabase.auth.getSession();const fn=publicPaths.some(p=>path.split('?')[0]===p)||(path==='/api/cliente/orders'&&method==='POST'&&!session.session)?publicRequest:protectedRequest;
- const result=await fn({data}); return response(result.body,result.status);
+ const result=await fn({data,signal:options.signal}); return response(result.body,result.status);
  }catch(error){return response({error:error instanceof Error?error.message:'Não foi possível concluir. Tente novamente.'},500);}
 }
