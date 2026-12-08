@@ -203,10 +203,11 @@ function SiteLayout() {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', identity.color);
     document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', identity.name);
   }, [data.brand, demoTheme]);
+  const chatScreen = /^\/(cliente|admin\/chat)(\/|$)/.test(location.pathname);
   const privateEntry = /^\/(auth|cliente|admin)(\/|$)/.test(location.pathname)
     || (location.pathname === '/agendar' && new URLSearchParams(location.searchStr).get('source') === 'pwa');
   const pages = demoTheme ? <Outlet /> : <ClientOnly fallback={privateEntry ? <AuthLoading /> : <Outlet />}><ProfileCompletionGate><Outlet /></ProfileCompletionGate></ClientOnly>;
-  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} data-salon-palette={alexandrePalette ? 'alexandre' : undefined} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}<WhatsAppFloat /><PrivacyNotice /></div></SiteProvider>;
+  return <SiteProvider brand={brand} modules={plan.modules} plan={data.plan} demoTheme={demoTheme}><div data-theme={theme} data-salon-palette={alexandrePalette ? 'alexandre' : undefined} className={demoTheme ? 'demo-shell' : undefined}>{demoTheme ? <DemoBanner /> : null}{demoTheme ? <DemoAdminProvider key={demoTheme} theme={demoTheme}>{pages}</DemoAdminProvider> : pages}{!chatScreen && <WhatsAppFloat />}<PrivacyNotice /></div></SiteProvider>;
 }
 
 function DemoBanner() {

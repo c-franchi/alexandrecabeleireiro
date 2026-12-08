@@ -1,39 +1,75 @@
 import { Button } from '@/components/ui/button';
 import { apiFetch as fetch } from '@/imported/api-client';
-'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useConfirmAction } from '@/imported/app/confirm-action';
-export default function BookingActions({ id, serviceId, bookingDate, bookingTime }) {
-    const [open, setOpen] = useState(false), [date, setDate] = useState(''), [time, setTime] = useState(''), [times, setTimes] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [chatRequired, setChatRequired] = useState(false), [chatAction, setChatAction] = useState('cancel');
-    const { confirm, dialog } = useConfirmAction();
-    useEffect(() => { if (!open || !date)
-        return; let active = true; setTime(''); fetch(`/api/availability?service=${encodeURIComponent(serviceId)}&date=${encodeURIComponent(date)}&exclude=${encodeURIComponent(id)}`).then(r => r.json()).then(data => { if (active)
-        setTimes(Array.isArray(data.times) ? data.times : []); }).catch(() => { if (active)
-        setTimes([]); }); return () => { active = false; }; }, [date, id, open, serviceId]);
+import { dayInSalon } from '@/imported/lib/booking';
+
+export default function BookingActions({ id, bookingDate, bookingTime, paymentStatus = '', sub = '', onUpdated }) {
+    const [open, setOpen] = useState(false), [date, setDate] = useState(''), [time, setTime] = useState('');
+    const [times, setTimes] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
+    const [loading, setLoading] = useState(false), [availabilityError, setAvailabilityError] = useState('');
+    const [chatRequired, setChatRequired] = useState(false), [chatAction, setChatAction] = useState('cancel');
+    const running = useRef(false), { confirm, dialog } = useConfirmAction();
+    useEffect(() => {
+        if (!open || !date) return;
+        let active = true;
+        setLoading(true); setAvailabilityError('');
+        const path = sub ? '/api/admin/chat/bookings' : '/api/cliente/bookings/availability';
+        const params = new URLSearchParams({ id, date, ...(sub ? { sub } : {}) });
+        void fetch(`${path}?${params}`, { cache: 'no-store' })
+            .then(async response => {
+                const data = await response.json();
+                if (!response.ok || !Array.isArray(data.times)) throw Error(data.error || 'Não foi possível carregar os horários. Escolha a data de novo.');
+                if (active) setTimes(data.times.filter(slot => date !== bookingDate || slot !== bookingTime.slice(0,5)));
+            }).catch(error => { if (active) setAvailabilityError(error.message); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, [date, id, open, sub, bookingDate, bookingTime]);
     async function act(action) {
-        if (action === 'cancel' && !await confirm({ title: 'Cancelar agendamento?', description: 'O horário será liberado para outro cliente. Deseja continuar?', confirmLabel: 'Cancelar agendamento', danger: true }))
-            return;
-        setBusy(true);
-        setMessage('');
-        setChatRequired(false);
+        if (running.current || (action === 'reschedule' && (loading || !date || !times.includes(time)))) return;
+        running.current = true;
+        setBusy(true); setMessage(''); setChatRequired(false);
         try {
-            const r = await fetch('/api/cliente/bookings', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, action, date, time }) });
+            const cancelling = action === 'cancel';
+            const confirmed = await confirm(cancelling ? {
+                title: 'Cancelar agendamento?',
+                description: sub && paymentStatus === 'PAID' ? 'O horário será liberado. Combine o reembolso diretamente com o cliente.' : 'O horário será liberado para outro cliente. Deseja continuar?',
+                confirmLabel: 'Cancelar agendamento', danger: true,
+            } : {
+                title: 'Confirmar novo horário?',
+                description: `De ${bookingDate.split('-').reverse().join('/')} às ${bookingTime} para ${date.split('-').reverse().join('/')} às ${time}.`,
+                confirmLabel: 'Confirmar remarcação',
+            });
+            if (!confirmed) return;
+            const endpoint = sub ? '/api/admin/chat/bookings' : '/api/cliente/bookings';
+            const r = await fetch(endpoint, { method: 'PATCH', headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ id, action, date, time, expected_date: bookingDate, expected_time: bookingTime.slice(0,5), ...(sub ? { sub } : {}) }) });
             const d = await r.json();
             if (!r.ok) {
-                if (d.code === 'TIME_LIMIT_REACHED' || d.code === 'CONTACT_TO_CANCEL') {
-                    setChatRequired(true);
-                    setChatAction(action);
-                }
-                throw Error(d.error || 'Falha ao atualizar');
+                if (d.code === 'TIME_LIMIT_REACHED' || d.code === 'CONTACT_TO_CANCEL') { setChatRequired(true); setChatAction(action); }
+                throw Error(d.error || 'Falha ao atualizar.');
             }
-            window.location.reload();
-        }
-        catch (e) {
-            setMessage(e instanceof Error ? e.message : 'Falha ao atualizar');
-        }
-        finally {
+            if (onUpdated) { setOpen(false); onUpdated(action, date, time); }
+            else window.location.reload();
+        } catch (error) {
+            setMessage(error instanceof Error ? error.message : 'Falha ao atualizar.');
+        } finally {
+            running.current = false;
             setBusy(false);
         }
     }
-    return <>{dialog}<div className="booking-actions"><Button disabled={busy} type="button" onClick={() => setOpen(!open)}>Remarcar</Button><Button disabled={busy} type="button" onClick={() => void act('cancel')}>Cancelar</Button>{open && <div className="stack"><label>Nova data<input type="date" value={date} onChange={e => setDate(e.target.value)}/></label><label>Horários disponíveis<select value={time} onChange={e => setTime(e.target.value)}><option value="">{times.length ? 'Selecione o horário' : 'Nenhum horário nessa data'}</option>{times.map(value => <option key={value} value={value}>{value}</option>)}</select></label><Button disabled={!date || !time || busy} type="button" onClick={() => void act('reschedule')}>Confirmar remarcação</Button></div>}{message && <div className="booking-action-message" role="alert"><p>{message}</p>{chatRequired && <a className="button outline" href="#chat">{`${chatAction === 'cancel' ? 'Solicitar cancelamento' : 'Solicitar alteração'} no chat · ${bookingDate.split('-').reverse().join('/')} às ${bookingTime}`}</a>}</div>}</div></>;
+    return <>{dialog}<div className="booking-actions">
+        <Button disabled={busy} type="button" onClick={() => setOpen(!open)}>{open ? 'Fechar remarcação' : 'Reagendar'}</Button>
+        <Button disabled={busy} type="button" onClick={() => void act('cancel')}>Cancelar agendamento</Button>
+        {open && <div className="stack">
+            <label>Nova data<input type="date" min={dayInSalon()} disabled={busy} value={date} onChange={event => { setTimes([]); setTime(''); setAvailabilityError(''); setDate(event.target.value); }}/></label>
+            <label>Horários disponíveis<select disabled={busy || loading || !times.length} value={time} onChange={event => setTime(event.target.value)}>
+                <option value="">{!date ? 'Escolha a data' : loading ? 'Carregando horários…' : times.length ? 'Selecione o horário' : 'Nenhum horário disponível'}</option>
+                {times.map(value => <option key={value} value={value}>{value}</option>)}
+            </select></label>
+            {availabilityError && <p role="alert">{availabilityError}</p>}
+            <Button disabled={!date || !time || busy || loading || !times.includes(time)} type="button" onClick={() => void act('reschedule')}>Confirmar remarcação</Button>
+        </div>}
+        {message && <div className="booking-action-message" role="alert"><p>{message}</p>{chatRequired && !onUpdated && <a className="button outline" href="#chat">{`${chatAction === 'cancel' ? 'Solicitar cancelamento' : 'Solicitar alteração'} no chat · ${bookingDate.split('-').reverse().join('/')} às ${bookingTime}`}</a>}</div>}
+    </div></>;
 }

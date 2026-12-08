@@ -8,5 +8,7 @@ export const publicRequest=createServerFn({method:'POST'}).inputValidator(reques
 });
 export const protectedRequest=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(requestSchema).handler(async({data,context})=>{
   const {privateDispatch}=await import('./salon.server.js');
-  return privateDispatch(data,context);
+  const { getRequest } = await import('@tanstack/react-start/server');
+  const request = getRequest() as Request & { waitUntil?: (task: Promise<void>) => void };
+  return privateDispatch(data,{...context,waitUntil:request.waitUntil?.bind(request)});
 });

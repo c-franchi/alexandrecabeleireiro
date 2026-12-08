@@ -712,3 +712,13 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
 .salon-footer-socials a.salon-footer-whatsapp:hover,.salon-footer-socials a.salon-footer-whatsapp:focus-visible{color:var(--source-color-1)}
 .store-product-media>.store-product-image-empty{display:grid;place-items:center;background:var(--source-color-115);border-bottom:1px solid var(--source-color-10);color:var(--source-color-320)}
 .store-photo-unavailable{display:grid;justify-items:center;gap:9px;font-size:14px}
+
+/* Chat keeps the send control beside its input even on narrow app views. */
+.admin-chat-compose { display:grid; grid-template-columns:minmax(0,1fr) 46px; align-items:end; }
+.admin-chat-compose textarea { width:100%; min-width:0; }
+.chat-bubble { overflow-wrap:anywhere; min-width:0; }
+.chat-booking-request { display:grid; gap:.55rem; min-width:0; margin:12px; padding:12px; border:1px solid var(--source-color-26); border-radius:12px; background:var(--source-color-27); overflow-wrap:anywhere; }
+.chat-booking-request p { margin:0; }
+.chat-booking-request select, .chat-booking-request input { width:100%; min-width:0; }
+.chat-booking-request .booking-actions { margin-top:0; }
+.chat-booking-request .booking-actions button { min-height:44px; }

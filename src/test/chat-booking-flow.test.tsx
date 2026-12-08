@@ -1,0 +1,123 @@
+import {act,fireEvent,render,screen,within} from '@testing-library/react';
+import {beforeEach,expect,it,vi} from 'vitest';
+import ClientChat from '@/imported/app/cliente/chat';
+import {bookingIntent,bookingsForRequest} from '@/imported/lib/chat-booking';
+import {privateDispatch} from '@/lib/salon.server';
+
+const mocks=vi.hoisted(()=>({api:vi.fn(),notify:vi.fn(),rpc:vi.fn()}));
+vi.mock('@/imported/api-client',()=>({apiFetch:mocks.api}));
+vi.mock('@/lib/salon-notifications.server',()=>({notifyChat:mocks.notify}));
+vi.mock('@/integrations/supabase/client.server',()=>({supabaseAdmin:{rpc:mocks.rpc}}));
+const booking={id:'b1',service_id:'s1',service_name:'Corte',date:'2099-12-08',time:'15:00',created_at:'2026-12-08T00:00:00Z',status:'CONFIRMED',payment_status:'PENDING'};
+const message={id:'m1',sender:'CLIENT',body:'Quero cancelar meu horário',created_at:'2026-12-08T17:30:00Z'};
+const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status});
+
+beforeEach(()=>{mocks.api.mockReset();mocks.notify.mockReset();mocks.rpc.mockReset();});
+
+it('recognizes scheduling requests in Portuguese, but not negations or product cancellations',()=>{
+ for(const s of ['Quero cancelar meu horário','Tem como reagendar?','Queria trocar a data do corte','Como peço o cancelamento do atendimento?'])
+    expect(bookingIntent(s)).toBe(true);
+ for(const s of ['Não quero cancelar.','Não precisa remarcar!','Quero cancelar a compra','Meu agendamento foi cancelado','Que horas abre?'])
+    expect(bookingIntent(s)).toBe(false);
+ expect(bookingsForRequest([booking,{...booking,id:'future-new',created_at:'2026-12-09T04:00:00Z'},{...booking,id:'cancelled',status:'CANCELLED'},{...booking,id:'past',date:'2025-01-01'}],message)).toEqual([booking]);
+});
+it('clears the duplicate draft while saving and enables actions only after actual save',async()=>{
+ let finish!: (result:Response)=>void;
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?new Promise<Response>(resolve=>{finish=resolve;}):reply([]));
+ render(<ClientChat bookings={[booking]} />);
+ const box=screen.getByRole('textbox',{name:'Sua mensagem'});
+ fireEvent.change(box,{target:{value:message.body}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ expect(box).toHaveValue('');
+ expect(box).toBeDisabled();
+ expect(screen.getByText(message.body)).toBeVisible();
+ expect(screen.queryByRole('button',{name:'Reagendar'})).not.toBeInTheDocument();
+ await act(async()=>finish(reply({ok:true,message})));
+ expect(screen.getByText('Mensagem enviada.')).toBeVisible();
+ expect(screen.getByRole('button',{name:'Reagendar'})).toBeVisible();
+});
+it('restores a failed draft and reuses its id on retry without showing sent',async()=>{
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?reply({error:'Falha de rede'},503):reply([]));
+ render(<ClientChat bookings={[booking]} />);
+ const box=screen.getByRole('textbox',{name:'Sua mensagem'}), send=screen.getByRole('button',{name:'Enviar mensagem'});
+ fireEvent.change(box,{target:{value:message.body}});
+ fireEvent.click(send);
+ expect(await screen.findByText('Falha de rede')).toBeVisible();
+ expect(box).toHaveValue(message.body);
+ fireEvent.click(send);
+ await screen.findByText('Falha de rede');
+ const posts=mocks.api.mock.calls.filter(([,options])=>options?.method==='POST');
+ expect(posts).toHaveLength(2);
+ expect(JSON.parse(posts[0]![1].body).message_id).toBe(JSON.parse(posts[1]![1].body).message_id);
+ expect(screen.queryByText('Mensagem enviada.')).not.toBeInTheDocument();
+});
+it('does not cancel or pick an appointment automatically when more than one matches',async()=>{
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='PATCH'?reply({ok:true}):reply([message]));
+ const updated=vi.fn();
+ render(<ClientChat bookings={[booking,{...booking,id:'b2',time:'16:00'}]} updated={updated}/>);
+ const choose=await screen.findByRole('combobox',{name:'Qual agendamento?'});
+ expect(choose).toHaveValue('');
+ expect(screen.queryByRole('button',{name:'Cancelar agendamento'})).not.toBeInTheDocument();
+ fireEvent.change(choose,{target:{value:'b2'}});
+ fireEvent.click(screen.getByRole('button',{name:'Cancelar agendamento'}));
+ const dialog=await screen.findByRole('alertdialog');
+ expect(mocks.api.mock.calls.filter(([,options])=>options?.method==='PATCH')).toHaveLength(0);
+ fireEvent.click(within(dialog).getByRole('button',{name:'Cancelar agendamento'}));
+ await screen.findByText('Agendamento cancelado.');
+ const [,options]=mocks.api.mock.calls.find(([,options])=>options?.method==='PATCH')!;
+ expect(JSON.parse(options.body)).toMatchObject({id:'b2',action:'cancel',expected_time:'16:00'});
+ expect(updated).toHaveBeenCalled();
+});
+it('loads new times and requires a separate reschedule confirmation inside the chat',async()=>{
+ mocks.api.mockImplementation(async (path:string,opts?:{method?:string})=>path.includes('/availability?')?reply({times:['09:30']}):opts?.method==='PATCH'?reply({ok:true}):reply([message]));
+ render(<ClientChat bookings={[booking]}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Reagendar'}));
+ fireEvent.change(screen.getByLabelText('Nova data'),{target:{value:'2099-12-10'}});
+ await screen.findByRole('option',{name:'09:30'});
+ fireEvent.change(screen.getByLabelText('Horários disponíveis'),{target:{value:'09:30'}});
+ fireEvent.click(screen.getByRole('button',{name:'Confirmar remarcação'}));
+ const dialog=await screen.findByRole('alertdialog',{name:'Confirmar novo horário?'});
+ expect(mocks.api.mock.calls.filter(([,options])=>options?.method==='PATCH')).toHaveLength(0);
+ fireEvent.click(within(dialog).getByRole('button',{name:'Confirmar remarcação'}));
+ expect(await screen.findByText('Agendamento remarcado para 10/12/2099 às 09:30.')).toBeVisible();
+});
+function dbFor(role=false,bookings:Record<string,unknown>[]=[]){
+ const saved={...message,body:'Olá'};
+ return {
+  auth:{getUser:async()=>({data:{user:{id:'client',email:'test@example.test'}}})},
+  rpc:async()=>({data:role}),
+  from:(table:string)=>{
+   let rows = table==='bookings' ? bookings : [];
+   const q={
+    select:()=>q, upsert:()=>q,
+    eq:(key:string,value:unknown)=>{rows=rows.filter(row=>row[key]===value);return q;},
+    neq:(key:string,value:unknown)=>{rows=rows.filter(row=>row[key]!==value);return q;},
+    maybeSingle:async()=>({data:table==='profiles'?{name:'Pessoa Teste',phone:'16999990000'}:table==='messages'?saved:rows[0]??null,error:null}),
+    then:(resolve:(value:object)=>void)=>resolve({data:table==='settings'?[{key:'plan',value:'"premium"'}]:rows,error:null}),
+   };
+   return q;
+  },
+ };
+}
+it('responds after saving chat without waiting for background delivery on an edge request',async()=>{
+ let resolve!: () => void;
+ const deferred = new Promise<void>(done=>{resolve=done;});
+ mocks.notify.mockReturnValue(deferred);
+ const waitUntil=vi.fn<(task:Promise<void>)=>void>();
+ try{
+  const response=await privateDispatch({path:'/api/chat',method:'POST',body:{body:'Olá',message_id:'m1'}},{supabase:dbFor(),waitUntil});
+  expect(response).toMatchObject({status:201,body:{message:{id:'m1',body:'Olá'}}});
+  expect(waitUntil).toHaveBeenCalledTimes(1);
+  expect(mocks.notify).toHaveBeenCalledWith('client','m1','CLIENT');
+ }finally{resolve();}
+ await waitUntil.mock.calls[0]?.[0];
+});
+it('does not allow switching the chat booking to a different client or bypassing admin permissions',async()=>{
+ const body={sub:'client',id:'b1',action:'cancel',expected_date:booking.date,expected_time:booking.time};
+ const other={...booking,user_sub:'different',professional_id:'00000000-0000-0000-0000-000000000000'};
+ const data={path:'/api/admin/chat/bookings',method:'PATCH',body};
+ expect((await privateDispatch(data,{supabase:dbFor(false,[other])})).status).toBe(403);
+ expect((await privateDispatch(data,{supabase:dbFor(true,[other])})).status).toBe(404);
+ expect((await privateDispatch(data,{supabase:dbFor(true,[{...other,user_sub:'client',professional_id:'other-salon-professional'}])})).status).toBe(404);
+ expect(mocks.rpc).not.toHaveBeenCalled();
+});
