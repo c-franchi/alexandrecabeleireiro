@@ -6,6 +6,7 @@ import {availableTimes,parseSchedule,parseBookingRules,parseClosedInterval,parse
 import {apiModule,canUse,planFrom,isPlan} from '@/imported/lib/plans';
 import {themes,isTheme} from '@/imported/lib/themes';
 import {canManagePlan} from './platform-policy';
+import {attendanceExtraReport} from '@/imported/lib/attendance-extras';
 import {attendanceValue,maxAttendanceCents} from '@/imported/lib/attendance-pricing';
 import {profileComplete} from '@/imported/lib/profile-completion';
 import {bookingView,clientNoticePattern,getClientBookingNotices,labelBookingReceipts,makeBookingReceipt,markClientBookingNotice,readReceipt,recordClientBookingNotice,scopedReceiptKey,validReceiptKey} from './chat-booking-receipt.server';
@@ -97,9 +98,15 @@ async function changeBooking(db,user,b,isAdmin,receipt){
   if(prior)return ok({ok:true,booking:bookingView(booking),message:prior,receiptStored:true});
  }
  if(booking.status==='CANCELLED')return fail('Agendamento cancelado.',409);
+ if(['cancel','reschedule'].includes(b.action)&&booking.attendance_pricing?.items?.some(item=>['product','supply'].includes(item.kind)))
+  return fail('Há consumo registrado neste atendimento. Peça ao profissional para conferir o estoque antes de alterar a reserva.',409);
  if(receipt&&salonTimeStamp(booking.date,booking.time)<=Date.now())return fail('Este horário já passou.',409);
  if(b.expected_date!==undefined&&(booking.date!==b.expected_date||booking.time?.slice(0,5)!==b.expected_time))return fail('O horário mudou. Confira a agenda antes de tentar de novo.',409);
  if(isAdmin&&['cancel','reschedule','edit','quote','attendance-value'].includes(b.action)&&await row(db.from('service_completions').select('id').eq('booking_id',b.id).is('voided_at',null)))return fail('Estorne a conclusão antes de alterar o atendimento.',409);
+ if(isAdmin&&b.action==='attendance-items'&&booking.professional_id===MAIN)
+  return attendanceExtrasCall(user,'save',booking.id,{items:b.items,service_cents:b.service_cents,version:b.version??null,next_version:b.next_version});
+ if(isAdmin&&['attendance-value','quote'].includes(b.action)&&Array.isArray(booking.attendance_pricing?.items))
+  return fail('Edite os produtos e serviços avulsos no formulário de extras.',409);
  if(isAdmin&&['attendance-value','quote','paid'].includes(b.action))return changeAttendancePrice(booking,user,b);
  const settings=await config(db),rules=settings.booking_rules||parseBookingRules(null);
  if(!isAdmin&&salonTimeStamp(booking.date,booking.time)<Date.now()+rules.cancelHours*3600000)return ok({error:`Alterações precisam ser solicitadas com pelo menos ${rules.cancelHours} horas de antecedência. Peça ajuda ao profissional pelo chat.`,code:'TIME_LIMIT_REACHED'},409);
@@ -126,6 +133,28 @@ async function changeBooking(db,user,b,isAdmin,receipt){
   return finishBookingChange(admin,booking,{...booking,date:b.date,time:b.time,services:service},'rescheduled',`booking:${b.id}:rescheduled:${b.date}:${b.time}:${selectedId}`,receipt);
  }
  return fail('Ação não disponível.');
+}
+async function attendanceExtrasCall(user,action,id,payload){
+ const admin=await privileged();
+ const {data,error}=await admin.rpc('salon_attendance_extras',{_user:user.id,_action:action,_id:id,_payload:payload});
+ if(error){
+  if(['PGRST202','42883'].includes(error.code))return ok({error:'A baixa integrada ainda precisa ser ativada no banco.',code:'EXTRAS_DATABASE_REQUIRED'},503);
+  if(error.code==='42501')return fail(error.message||'Sem acesso a estes extras.',403);
+  if(error.code==='22023')return fail(error.message||'Confira os valores e o estoque.',409);
+  throw error;
+ }
+ return ok(data);
+}
+async function monthlyAttendanceExtras(db,month){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month||''))return fail('Selecione um mês válido.');
+ const result=[];
+ for(let start=0;;start+=250){
+  const part=await rows(db.from('bookings').select('id,name,date,time,status,payment_status,attendance_pricing,services(name)')
+    .eq('professional_id',MAIN).gte('date',month+'-01').lt('date',nextMonth(month)).not('attendance_pricing','is',null)
+    .order('date').order('time').order('id').range(start,start+249));
+  result.push(...part);if(part.length<250)break;
+ }
+ return ok(attendanceExtraReport(result));
 }
 async function changeAttendancePrice(booking,user,b){
  if(booking.payment_method!=='IN_PERSON'||booking.payment_status==='PAID')return fail('Pagamento já confirmado ou reservado por Pix. Não altere o valor aqui.',409);
@@ -328,6 +357,14 @@ async function privateBody(request,context){const db=context.supabase,user=await
   return requestProfessionalDomain(pro,b);
  }
  if(path==='/api/admin/professionals')return professionalsAdmin(db,b,method,canManagePlan(user,isAdmin));
+ if(path==='/api/admin/bookings/extras'){
+  if(method!=='GET')return fail('Método não permitido.',405);
+  return attendanceExtrasCall(user,'catalog','',{});
+ }
+ if(path==='/api/admin/finance/extras'){
+  if(method!=='GET')return fail('Método não permitido.',405);
+  return monthlyAttendanceExtras(db,url.searchParams.get('month'));
+ }
  if(path==='/api/admin/bookings'){if(method==='GET')return ok(await bookings(db,url.searchParams.get('month'),MAIN));if(method==='PATCH'){const own=await row(db.from('bookings').select('id').eq('id',b.id).eq('professional_id',MAIN));if(!own)return fail('Agendamento não encontrado.',404);return changeBooking(db,user,b,true);}if(method==='DELETE'){const id=url.searchParams.get('id'),booking=await row(db.from('bookings').select('status').eq('id',id));if(booking?.status!=='CANCELLED')return fail('Apenas reservas canceladas podem ser removidas.');const admin=await privileged();await write(admin.from('bookings').delete().eq('id',id));return ok({ok:true});}}
  if(path==='/api/admin/blocks'){const date=url.searchParams.get('date')||b.date;if(!validDate(date))return fail('Data inválida.');if(method==='GET')return ok(await rows(db.from('blocked_slots').select('slot,reason').eq('date',date).eq('professional_id',MAIN).order('slot')));if(method==='DELETE'){const slots=b.slots||[b.slot];if(!slots.length||slots.length>48||slots.some(s=>!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(s)))return fail('Intervalo inválido.');await write(db.from('blocked_slots').delete().eq('date',date).eq('professional_id',MAIN).in('slot',slots));return ok({ok:true});}if(!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(b.start||'')||!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(b.end||'')||b.start>=b.end)return fail('Intervalo inválido.');const duration=(Number(b.end.slice(0,2))*60+Number(b.end.slice(3)))-(Number(b.start.slice(0,2))*60+Number(b.start.slice(3)));if(duration>720)return fail('Intervalo muito longo.');const admin=await privileged();await write(admin.rpc('salon_block_interval',{_user:user.id,_date:date,_slots:occupiedSlotsFor(b.start,duration),_old:method==='PUT'?b.oldSlots:null}));return ok({ok:true});}
  if(path==='/api/admin/payments'){if(!['PAID','REJECTED'].includes(b.status))return fail('Situação inválida.');const admin=await privileged();const changed=await rows(admin.from('bookings').update({payment_status:b.status}).eq('id',b.id).eq('payment_method','PIX').neq('status','CANCELLED').in('payment_status',['REVIEW','REJECTED']).not('receipt_key','is',null).select('id'));if(changed.length){const booking=await row(admin.from('bookings').select('*,services(name)').eq('id',b.id));if(booking)await notifyBooking(booking,b.status==='PAID'?'paid':'rejected',`booking:${b.id}:payment:${b.status}`).catch(()=>{});return ok({ok:true});}return fail('Comprovante não disponível.',409);}

@@ -764,3 +764,7 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
 .pro-domain-admin > summary { cursor:pointer; font-weight:650; }
 .pro-domain-admin form { margin-top:.85rem; }
 .pro-domain-summary { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+
+.attendance-extra-items { min-width:0; border:1px solid var(--source-color-26,#345376); border-radius:8px; padding:.7rem; }
+.attendance-extra-row { border:1px solid var(--source-color-26,#345376); border-radius:8px; padding:.65rem; min-width:0; overflow-wrap:anywhere; }
+.attendance-extra-row select,.attendance-extra-row input { width:100%; min-width:0; }

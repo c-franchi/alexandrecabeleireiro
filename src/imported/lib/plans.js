@@ -18,6 +18,7 @@ export function apiModule(path) {
         return 'equipe';
     if (/^\/api\/admin\/supplies(?:\/|$)/.test(path))
         return 'insumos';
+    if (path === '/api/admin/bookings/extras') return 'estoque';
     if (/^\/api\/admin\/inventory(?:\/|$)/.test(path))
         return 'estoque';
     if (/^\/api\/admin\/finance(?:\/|$)/.test(path))
