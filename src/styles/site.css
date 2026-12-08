@@ -727,3 +727,20 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
 .chat-decision-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.55rem; margin-top:.55rem; }
 .chat-decision-actions button { min-height:44px; }
 .chat-decision-actions p { width:100%; }
+
+.client-welcome-actions { display:flex; align-items:center; gap:.65rem; flex:none; }
+.client-inbox { position:relative; }
+.client-inbox-trigger { width:44px; height:44px; min-height:44px; padding:0; display:grid; place-items:center; position:relative; }
+.client-inbox-badge { position:absolute; inset-block-start:-6px; inset-inline-end:-6px; min-width:1.2rem; padding:.06rem .24rem; border-radius:999px; font-size:.72rem; color:var(--source-color-47); background:var(--source-color-46); }
+.client-inbox-panel { position:absolute; z-index:44; top:calc(100% + 10px); right:0; width:min(360px,calc(100vw - 4rem)); max-height:min(70dvh,420px); overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere; background:var(--source-color-27,#121d30); color:var(--source-color-2,#f7fbff); border:1px solid var(--source-color-26,#345376); border-radius:12px; padding:.85rem; box-shadow:0 12px 24px var(--source-color-38,#0005); }
+.client-inbox-panel header,.client-inbox-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+.client-inbox-panel p,.client-welcome .client-inbox-panel p:last-child { margin:.3rem 0; font-size:.875rem; }
+.client-inbox-panel ul { list-style:none; margin:0; padding:0; }
+.client-inbox-panel li { border-top:1px solid var(--source-color-26,#345376); padding:.65rem .35rem; }
+.client-inbox-panel li.client-inbox-unread { border-inline-start:3px solid currentColor; padding-inline-start:.55rem; }
+.client-inbox-links a { text-decoration:underline; text-underline-offset:3px; padding:.45rem .15rem; }
+.client-booking-card[id] { scroll-margin-top:5rem; }
+@media(max-width:600px) {
+ .client-welcome-actions { gap:.45rem; }
+ .client-inbox-panel { right:auto; left:0; }
+}

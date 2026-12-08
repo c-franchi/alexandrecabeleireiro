@@ -9,8 +9,8 @@ vi.mock('@/lib/salon-notifications.server',()=>({notifyChat:m.notify,notifyBooki
 const MAIN='00000000-0000-0000-0000-000000000000', id='book-1', sub='customer-a';
 const key='a2345678-1234-1234-1234-123456789012';
 let store:Record<string,Data[]>, later:string, slot:string[];
-const req=(path:string,method:string,body:Data,admin=false)=>privateDispatch({path,method,body},{supabase:{
-    from:m.from,auth:{getUser:async()=>({data:{user:{id:admin?'admin':sub,email:'test@example.test'}}})},
+const req=(path:string,method:string,body:Data,admin=false,account=sub)=>privateDispatch({path,method,body},{supabase:{
+    from:m.from,auth:{getUser:async()=>({data:{user:{id:admin?'admin':account,email:'test@example.test'}}})},
     rpc:async(name:string)=>({data:name==='has_role'?admin:name==='salon_occupancy'?slot.map(slot=>({slot})):null,error:null})
 }});
 const reschedule=()=>({id,action:'reschedule',receipt_key:key,expected_date:dayInSalon(),expected_time:'20:00',date:later,time:'14:00'});
@@ -19,9 +19,12 @@ function builder(table:string){
  let mode='', values:Data={};
  const q={
   select:()=>q, eq:(key:string,value:unknown)=>{filters.push(row=>row[key]===value);return q;},
+  like:(key:string,value:string)=>{filters.push(row=>String(row[key]).startsWith(value.slice(0,-1)));return q;},
+  not:(key:string,_op:string,value:string)=>{filters.push(row=>!String(row[key]).startsWith(value.slice(0,-1)));return q;},
   neq:(key:string,value:unknown)=>{filters.push(row=>row[key]!==value);return q;},
   is:(key:string,value:unknown)=>q.eq(key,value), order:()=>q,limit:()=>q,
   upsert:(item:Data)=>{mode='insert';values=item;return q;},
+  insert:(item:Data)=>q.upsert(item),
   update:(item:Data)=>{mode='update';values=item;return q;},
   maybeSingle:async()=>({data:run()[0]??null,error:null}),
   then:(resolve:(value:Data)=>void)=>resolve({data:run(),error:null}),
@@ -39,7 +42,7 @@ beforeEach(()=>{
  const service={id:'svc',name:'Corte',active:1,professional_id:MAIN,duration_min:30};
  store={
   bookings:[{id,user_sub:sub,professional_id:MAIN,service_id:'svc',date:dayInSalon(),time:'20:00',status:'CONFIRMED',payment_status:'PENDING',services:service}],
-  services:[service],messages:[],profiles:[{id:sub,name:'Cliente Teste',phone:'16999990000'},{id:'admin',name:'Profissional Teste',phone:'16999990000'}],
+  services:[service],messages:[],profiles:[{id:sub,name:'Cliente Teste',phone:'16999990000'},{id:'admin',name:'Profissional Teste',phone:'16999990000'},{id:'customer-b',name:'Outro Cliente',phone:'16999990000'}],
   settings:[{key:'plan',value:'"premium"'},{key:'schedule',value:JSON.stringify({'3':['08:00','21:00']})},{key:'booking_rules',value:'{"minHours":0,"maxDays":60,"cancelHours":0}'},{key:'closed_interval',value:'{"enabled":false,"start":"11:30","end":"14:00"}'}],
  };
  m.from.mockImplementation(builder);
@@ -98,4 +101,25 @@ it('never applies a historic approval from a stale app',async()=>{
  const result=await req('/api/admin/chat/reschedules','PATCH',{id,sub,action:'approve'},true);
  expect(result.status).toBe(410);
  expect(m.rpc).not.toHaveBeenCalled();
+});
+
+it('records a professional calendar change in the correct client inbox and keeps the notice out of chat',async()=>{
+ const edit=await req('/api/admin/bookings','PATCH',{id,action:'edit',service_id:'svc',date:later,time:'14:00',name:'Cliente Teste',phone:'16999990000'},true);
+ expect(edit.status).toBe(200);
+ const feed=await req('/api/cliente/notifications','GET',{});
+ expect(feed).toMatchObject({status:200,body:{unread:1,items:[{title:'Horário do agendamento alterado',detail:'Corte: de 08/12/2026 às 20:00 para 09/12/2026 às 14:00.',bookingId:id,readAt:null}]}});
+ const notice=feed.body.items[0];
+ expect(await req('/api/cliente/notifications','GET',{},false,'customer-b')).toMatchObject({status:200,body:{items:[],unread:0}});
+ expect((await req('/api/cliente/notifications','PATCH',{id:notice.id},false,'customer-b')).status).toBe(404);
+ expect((await req('/api/chat','GET',{})).body).toEqual([]);
+ expect(await req('/api/cliente/notifications','PATCH',{id:notice.id})).toMatchObject({status:200,body:{item:{readAt:expect.any(String)}}});
+ expect(await req('/api/cliente/notifications','GET',{})).toMatchObject({status:200,body:{unread:0,items:[{readAt:expect.any(String)}]}});
+});
+it('does not create a schedule alert when the professional only edits the name and phone',async()=>{
+ const service=store['services']?.[0]!;
+ service['id']='svc';
+ store['settings']?.push({key:'schedule',value:'{"2":["08:00","21:00"]}'});
+ const edit=await req('/api/admin/bookings','PATCH',{id,action:'edit',service_id:'svc',date:dayInSalon(),time:'20:00',name:'Nome corrigido',phone:'16999990000'},true);
+ expect(edit.status).toBe(200);
+ expect(await req('/api/cliente/notifications','GET',{})).toMatchObject({status:200,body:{unread:0,items:[]}});
 });
