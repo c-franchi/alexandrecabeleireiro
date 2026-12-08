@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useConfirmAction } from '@/imported/app/confirm-action';
 import { dayInSalon } from '@/imported/lib/booking';
 
-export default function BookingActions({ id, bookingDate, bookingTime, paymentStatus = '', sub = '', onUpdated, approval = false, initialOpen = false, cancellationOnly = false }) {
+export default function BookingActions({ id, bookingDate, bookingTime, paymentStatus = '', sub = '', onUpdated, initialOpen = false, cancellationOnly = false }) {
     const [open, setOpen] = useState(initialOpen), [date, setDate] = useState(''), [time, setTime] = useState('');
     const [times, setTimes] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
     const [loading, setLoading] = useState(false), [availabilityError, setAvailabilityError] = useState('');
@@ -31,16 +31,11 @@ export default function BookingActions({ id, bookingDate, bookingTime, paymentSt
         setBusy(true); setMessage(''); setChatRequired(false);
         try {
             const cancelling = action === 'cancel';
-            const confirmed = await confirm(cancelling ? {
+            if (cancelling && !await confirm({
                 title: 'Cancelar agendamento?',
                 description: sub && paymentStatus === 'PAID' ? 'O horário será liberado. Combine o reembolso diretamente com o cliente.' : 'O horário será liberado para outro cliente. Deseja continuar?',
                 confirmLabel: 'Cancelar agendamento', danger: true,
-            } : {
-                title: approval ? 'Enviar pedido ao profissional?' : 'Confirmar novo horário?',
-                description: `De ${bookingDate.split('-').reverse().join('/')} às ${bookingTime} para ${date.split('-').reverse().join('/')} às ${time}.${approval ? ' O horário original fica reservado até a aprovação.' : ''}`,
-                confirmLabel: approval ? 'Enviar pedido' : 'Confirmar remarcação',
-            });
-            if (!confirmed) return;
+            })) return;
             const endpoint = sub ? '/api/admin/chat/bookings' : onUpdated ? '/api/chat/bookings' : '/api/cliente/bookings';
             const signature = JSON.stringify([id, action, date, time, bookingDate, bookingTime]);
             if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
@@ -55,7 +50,6 @@ export default function BookingActions({ id, bookingDate, bookingTime, paymentSt
                 if (!d.booking?.id) throw Error('Não consegui confirmar a alteração. Confira seus agendamentos antes de tentar novamente.');
                 setOpen(false); onUpdated(d, action);
             }
-            else if (d.pending) { setOpen(false); setMessage('Pedido enviado. O horário original será mantido até o profissional aprovar. Acompanhe pelo chat.'); }
             else window.location.reload();
         } catch (error) {
             setMessage(error instanceof Error && !/failed to fetch|networkerror|load failed/i.test(error.message) ? error.message : 'Não consegui confirmar a alteração. Confira a agenda antes de tentar novamente.');
@@ -65,7 +59,7 @@ export default function BookingActions({ id, bookingDate, bookingTime, paymentSt
         }
     }
     return <>{dialog}<div className="booking-actions">
-        {!initialOpen && !cancellationOnly && <Button disabled={busy} type="button" onClick={() => setOpen(!open)}>{open ? 'Fechar remarcação' : 'Reagendar'}</Button>}
+        {!initialOpen && !cancellationOnly && <Button disabled={busy} type="button" onClick={() => setOpen(!open)}>{open ? 'Fechar remarcação' : 'Escolher novo horário'}</Button>}
         {!initialOpen && <Button disabled={busy} type="button" onClick={() => void act('cancel')}>Cancelar agendamento</Button>}
         {open && !cancellationOnly && <div className="stack">
             <label>Nova data<input type="date" min={dayInSalon()} disabled={busy} value={date} onChange={event => { setTimes([]); setTime(''); setAvailabilityError(''); setDate(event.target.value); }}/></label>
@@ -74,7 +68,7 @@ export default function BookingActions({ id, bookingDate, bookingTime, paymentSt
                 {times.map(value => <option key={value} value={value}>{value}</option>)}
             </select></label>
             {availabilityError && <p role="alert">{availabilityError}</p>}
-            <Button disabled={!date || !time || busy || loading || !times.includes(time)} type="button" onClick={() => void act('reschedule')}>{approval ? 'Revisar pedido' : 'Confirmar remarcação'}</Button>
+            <Button disabled={!date || !time || busy || loading || !times.includes(time)} type="button" onClick={() => void act('reschedule')}>{busy ? 'Reagendando…' : 'Reagendar'}</Button>
         </div>}
         {message && <div className="booking-action-message" role="alert"><p>{message}</p>{chatRequired && !onUpdated && <a className="button outline" href="#chat">{`${chatAction === 'cancel' ? 'Solicitar cancelamento' : 'Solicitar alteração'} no chat · ${bookingDate.split('-').reverse().join('/')} às ${bookingTime}`}</a>}</div>}
     </div></>;

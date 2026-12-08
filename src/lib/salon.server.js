@@ -8,7 +8,7 @@ import {themes,isTheme} from '@/imported/lib/themes';
 import {canManagePlan} from './platform-policy';
 import {attendanceValue,maxAttendanceCents} from '@/imported/lib/attendance-pricing';
 import {profileComplete} from '@/imported/lib/profile-completion';
-import {bookingView,decodeRescheduleRequest,encodeRescheduleRequest,labelBookingReceipts,makeBookingReceipt,plainChatMessage,readReceipt,rescheduleRequestId,scopedReceiptKey,validReceiptKey} from './chat-booking-receipt.server';
+import {bookingView,labelBookingReceipts,makeBookingReceipt,readReceipt,scopedReceiptKey,validReceiptKey} from './chat-booking-receipt.server';
 import {bookingIntentKind} from '@/imported/lib/chat-booking';
 const ok=(body,status=200)=>({body,status});
 const fail=(message,status=400)=>ok({error:message},status);
@@ -94,19 +94,7 @@ async function changeBooking(db,user,b,isAdmin,receipt){
  if(!isAdmin&&booking.payment_status==='PAID'&&b.action==='cancel')return ok({error:'Este agendamento já foi pago. Peça ao profissional para confirmar o cancelamento e combinar o reembolso.',code:'CONTACT_TO_CANCEL'},409);
  const admin=await privileged();
  if(b.action==='cancel'){
-  let locked=null, pending=null;
-  if(booking.professional_id===MAIN&&booking.user_sub){
-   const current=await getRequestRow(admin,booking.user_sub,await rescheduleRequestId(booking));
-   pending=await decodeRescheduleRequest(current,booking.user_sub);
-   if(pending&&['PENDING','PROCESSING','CANCELLING'].includes(pending.status)){
-    if(pending.status!=='PENDING'&&Date.now()-Date.parse(pending.updatedAt)<60000)return fail('Há uma alteração em andamento. Aguarde um instante e confira a agenda.',409);
-    locked=await updateRequestRow(admin,booking.user_sub,current,{...pending,status:'CANCELLING',updatedAt:now()});
-    if(!locked)return fail('O pedido mudou. Confira a agenda antes de cancelar.',409);
-   }
-  }
-  try{await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'cancel'}));}
-  catch(error){if(locked)await updateRequestRow(admin,booking.user_sub,locked,{...pending,status:'PENDING',updatedAt:now()}).catch(()=>{});throw error;}
-  if(locked)await updateRequestRow(admin,booking.user_sub,locked,{...pending,status:'STALE',updatedAt:now()}).catch(()=>{});
+  await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'cancel'}));
   return finishBookingChange(admin,booking,{...booking,status:'CANCELLED'},'cancelled',`booking:${b.id}:cancelled`,receipt);
  }
  if(b.action==='reschedule'||(isAdmin&&b.action==='edit')){
@@ -115,7 +103,10 @@ async function changeBooking(db,user,b,isAdmin,receipt){
   if(!service||service.professional_id!==booking.professional_id)return fail('Serviço indisponível.');
   if(isAdmin&&b.action==='edit'&&(booking.payment_status==='PAID'||booking.attendance_pricing)&&selectedId!==booking.service_id)return fail('Um atendimento pago ou com valor final registrado não pode trocar de serviço.',409);
   if(!validDate(b.date)||!(await availability(db,selectedId,b.date,settings,b.id)).includes(b.time))return fail('Horário indisponível.',409);
-  await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'reschedule',_date:b.date,_time:b.time,_slots:occupiedSlotsFor(b.time,service.duration_min,parseBlocks(service.interleaved_blocks,service.duration_min))}));
+  if(b.action==='reschedule'&&b.date===booking.date&&b.time===booking.time.slice(0,5))return fail('Escolha um horário diferente do atual.',409);
+  const {error}=await admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'reschedule',_date:b.date,_time:b.time,_slots:occupiedSlotsFor(b.time,service.duration_min,parseBlocks(service.interleaved_blocks,service.duration_min))});
+  if(error?.code==='23505'||error?.message==='Time blocked')return fail('O novo horário acabou de ficar indisponível. Seu horário anterior foi mantido.',409);
+  if(error)throw error;
   if(isAdmin&&b.action==='edit'){
    if(!b.name?.trim()||!/^\+?[\d()\s-]{8,20}$/.test(b.phone||''))return fail('Nome ou telefone inválido.');
    await write(admin.from('bookings').update({name:b.name,phone:b.phone,service_id:selectedId,...(selectedId===booking.service_id?{}:{price_cents:service.price_cents,price_variable:service.price_variable})}).eq('id',b.id));
@@ -123,83 +114,6 @@ async function changeBooking(db,user,b,isAdmin,receipt){
   return finishBookingChange(admin,booking,{...booking,date:b.date,time:b.time,services:service},'rescheduled',`booking:${b.id}:rescheduled:${b.date}:${b.time}:${selectedId}`,receipt);
  }
  return fail('Ação não disponível.');
-}
-const requestFields='id,body,created_at,sender';
-const getRequestRow=(admin,sub,id)=>row(admin.from('messages').select(requestFields).eq('id',id).eq('user_sub',sub).eq('sender','OWNER'));
-async function updateRequestRow(admin,sub,current,next){
- const body=await encodeRescheduleRequest(current.id,sub,next);
- return row(admin.from('messages').update({body}).eq('id',current.id).eq('user_sub',sub).eq('body',current.body).select(requestFields));
-}
-async function sendChatAlert(context,sub,id,role){
- const job=notifyChat(sub,id,role).catch(error=>console.error('Chat request notification failed',error?.code||'delivery'));
- if(context.waitUntil){try{context.waitUntil(job);}catch{await job;}}else await job;
-}
-async function requestReschedule(db,user,b,context){
- if(!b.expected_date||!b.expected_time||!validDate(b.date)||typeof b.time!=='string'||!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(b.time))return fail('Escolha a nova data e o horário antes de enviar.');
- const booking=await row(db.from('bookings').select('*,services(name)').eq('id',b.id).eq('user_sub',user.id).eq('professional_id',MAIN));
- if(!booking||booking.status==='CANCELLED')return fail('Agendamento ativo não encontrado.',404);
- if(booking.date!==b.expected_date||booking.time.slice(0,5)!==b.expected_time)return fail('O horário original mudou. Atualize a agenda.',409);
- const settings=await config(db),rules=settings.booking_rules||parseBookingRules(null);
- if(salonTimeStamp(booking.date,booking.time)<Date.now()+rules.cancelHours*3600000)return ok({error:`Peça alterações com pelo menos ${rules.cancelHours} horas de antecedência.`,code:'TIME_LIMIT_REACHED'},409);
- if((booking.date===b.date&&booking.time.slice(0,5)===b.time)||!(await availability(db,booking.service_id,b.date,settings,booking.id)).includes(b.time))return fail('Escolha um novo horário disponível.',409);
- const admin=await privileged(),id=await rescheduleRequestId(booking);
- const next={bookingId:booking.id,service:booking.services?.name||'Atendimento',originalDate:booking.date,originalTime:booking.time.slice(0,5),date:b.date,time:b.time,status:'PENDING',revision:crypto.randomUUID(),updatedAt:now()};
- const body=await encodeRescheduleRequest(id,user.id,next);
- let saved=await row(admin.from('messages').upsert({id,user_sub:user.id,sender:'OWNER',body,created_at:next.updatedAt},{onConflict:'id',ignoreDuplicates:true}).select(requestFields));
- if(!saved){
-  const existing=await getRequestRow(admin,user.id,id),previous=await decodeRescheduleRequest(existing,user.id);
-  if(!previous)return fail('Não foi possível registrar o pedido.',409);
-  if(['PENDING','PROCESSING','CANCELLING'].includes(previous.status)){
-   if(previous.date!==b.date||previous.time!==b.time)return fail('Já existe um pedido aguardando decisão para esse agendamento.',409);
-   return ok({ok:true,pending:true,booking:bookingView(booking),message:await plainChatMessage(existing,user.id)});
-  }
-  saved=await updateRequestRow(admin,user.id,existing,next);
-  if(!saved)return fail('Outro pedido acabou de ser registrado. Confira o chat.',409);
- }
- await sendChatAlert(context,user.id,`${id}:${next.revision}:request`,'CLIENT');
- return ok({ok:true,pending:true,booking:bookingView(booking),message:await plainChatMessage(saved,user.id)},201);
-}
-async function decideReschedule(db,user,b,context){
- if(!validReceiptKey(b.id)||!validReceiptKey(b.revision)||typeof b.sub!=='string'||!['approve','decline'].includes(b.action))return fail('Pedido inválido.');
- const admin=await privileged(),initial=await getRequestRow(admin,b.sub,b.id),request=await decodeRescheduleRequest(initial,b.sub);
- if(!request)return fail('Pedido não encontrado nesta conversa.',404);
- if(request.revision!==b.revision)return fail('O pedido foi atualizado. Confira a nova data e o horário na conversa.',409);
- const booking=await row(db.from('bookings').select('id,status,date,time').eq('id',request.bookingId).eq('user_sub',b.sub).eq('professional_id',MAIN));
- if(!booking)return fail('Agendamento não encontrado.',404);
- const reply=async saved=>ok({ok:true,booking:bookingView(booking),message:await plainChatMessage(saved,b.sub)});
- if(!['PENDING','PROCESSING','CANCELLING'].includes(request.status))return reply(initial);
- if(request.status!=='PENDING'&&Date.now()-Date.parse(request.updatedAt)<60000)return fail('Este pedido já está sendo processado.',409);
- const stillOriginal=booking.status!=='CANCELLED'&&booking.date===request.originalDate&&booking.time.slice(0,5)===request.originalTime;
- const foundMoved=booking.status!=='CANCELLED'&&booking.date===request.date&&booking.time.slice(0,5)===request.time;
- if(!stillOriginal){
-  const status=request.status==='PROCESSING'&&foundMoved?'APPROVED':'STALE';
-  const saved=await updateRequestRow(admin,b.sub,initial,{...request,status,updatedAt:now()});
-  return saved?reply(saved):fail('O pedido mudou. Atualize a conversa.',409);
- }
- if(b.action==='decline'){
-  const saved=await updateRequestRow(admin,b.sub,initial,{...request,status:'DECLINED',updatedAt:now()});
-  if(!saved)return fail('O pedido mudou. Atualize a conversa.',409);
-  await sendChatAlert(context,b.sub,`${b.id}:${request.revision}:declined`,'OWNER');
-  return reply(saved);
- }
- const claimed=await updateRequestRow(admin,b.sub,initial,{...request,status:'PROCESSING',updatedAt:now()});
- if(!claimed)return fail('Outro profissional já está analisando este pedido.',409);
- let result;
- try{
-  result=await changeBooking(db,user,{id:request.bookingId,action:'reschedule',expected_date:request.originalDate,expected_time:request.originalTime,date:request.date,time:request.time},true,{key:request.revision,sub:b.sub,waitUntil:context.waitUntil});
- }catch(error){
-  // The database reservation or slot constraint rejected the change. The original stays in place.
-  await updateRequestRow(admin,b.sub,claimed,{...request,status:'PENDING',updatedAt:now()}).catch(()=>{});
-  if(error?.code==='23505')return fail('O horário proposto acabou de ser reservado. O horário original foi mantido.',409);
-  throw error;
- }
- if(result.status!==200){
-  await updateRequestRow(admin,b.sub,claimed,{...request,status:'PENDING',updatedAt:now()}).catch(()=>{});
-  return result;
- }
- const saved=await updateRequestRow(admin,b.sub,claimed,{...request,status:'APPROVED',updatedAt:now()}).catch(()=>null);
- // changeBooking already committed. Never report a failed mutation merely because the card status could not be saved.
- return ok({ok:true,booking:result.body.booking,message:saved?await plainChatMessage(saved,b.sub):null,receipt:result.body.message,requestStatusSaved:Boolean(saved)});
 }
 async function changeAttendancePrice(booking,user,b){
  if(booking.payment_method!=='IN_PERSON'||booking.payment_status==='PAID')return fail('Pagamento já confirmado ou reservado por Pix. Não altere o valor aqui.',409);
@@ -250,25 +164,17 @@ async function privateBody(request,context){const db=context.supabase,user=await
    const own=await rows(db.from('bookings').select('id,date,time,created_at,status,price_cents,price_variable,service_id,professional_id,payment_method,payment_status,services(name,duration_min)').eq('user_sub',user.id).order('date',{ascending:false}).order('time',{ascending:false}).limit(200));
    return ok(own.map(({services,...booking})=>({...booking,service_name:services?.name,duration_min:services?.duration_min})));
   }
-  if(b.action==='reschedule'){
-   const own=await row(db.from('bookings').select('professional_id').eq('id',b.id).eq('user_sub',user.id));
-   if(own?.professional_id===MAIN&&canUse(planFrom(await config(db)),'chat'))return requestReschedule(db,user,b,context);
-  }
   return changeBooking(db,user,b,false);
  }
  if(path==='/api/cliente/orders'){if(method==='POST')return checkout(b,db,user);return ok(await salesWithItems(db,user.id));}
  if(path==='/api/cliente/pix'){const booking=await row(db.from('bookings').select('*').eq('id',url.searchParams.get('id')).eq('user_sub',user.id).eq('payment_method','PIX'));if(!booking)return fail('Reserva não encontrada.',404);const settings=await config(db);if(!settings.pix)return fail('Dados Pix ainda não configurados.',503);return ok({code:pixPayload(settings.pix.key,settings.pix.name,settings.pix.city,booking.price_cents,booking.id),amount:booking.price_cents,key:settings.pix.key,name:settings.pix.name,expiresAt:booking.payment_status==='AWAITING_PAYMENT'?new Date(Date.parse(booking.created_at)+900000).toISOString():null});}
  if(path==='/api/cliente/receipt'){b.id=b.id||b.booking;const booking=await row(db.from('bookings').select('*').eq('id',b.id).eq('user_sub',user.id));if(!booking||booking.status==='CANCELLED')return fail('Reserva não encontrada.',404);if(booking.payment_method!=='PIX'||booking.payment_status==='PAID')return fail('Comprovante não disponível.',409);const key=await upload(db,b.receipt||b.file,'salon-receipts',user.id);const admin=await privileged();await write(admin.from('bookings').update({receipt_key:key,payment_status:'REVIEW'}).eq('id',b.id).eq('user_sub',user.id));return ok({ok:true});}
  if(path==='/api/chat/bookings'){
-  if((method==='POST'||method==='PATCH')&&b.action==='reschedule')return requestReschedule(db,user,b,context);
   if(method!=='PATCH')return fail('Método não permitido.',405);
-  if(b.action!=='cancel'||!b.expected_date||!b.expected_time||!validReceiptKey(b.receipt_key))return fail('Confirme o horário a alterar.');
+  if(!['cancel','reschedule'].includes(b.action)||!b.expected_date||!b.expected_time||!validReceiptKey(b.receipt_key))return fail('Confirme o horário a alterar.');
   return changeBooking(db,user,b,false,{key:b.receipt_key,waitUntil:context.waitUntil});
  }
- if(path==='/api/admin/chat/reschedules'){
-  if(method!=='PATCH')return fail('Método não permitido.',405);
-  return decideReschedule(db,user,b,context);
- }
+ if(path==='/api/admin/chat/reschedules')return fail('O reagendamento agora é feito pelo cliente, ao selecionar um horário disponível.',410);
  if(path==='/api/admin/chat/bookings'){
   const sub=method==='GET'?url.searchParams.get('sub'):b.sub;
   if(typeof sub!=='string'||!sub.length||sub.length>100)return fail('Selecione a conversa.');
@@ -285,7 +191,7 @@ async function privateBody(request,context){const db=context.supabase,user=await
    return ok(upcoming.filter(item=>salonTimeStamp(item.date,item.time)>Date.now()).map(({services,...item})=>({...item,service_name:services?.name})));
   }
   if(method!=='PATCH')return fail('Método não permitido.',405);
-  if(b.action!=='cancel'||!b.expected_date||!b.expected_time||!validReceiptKey(b.receipt_key))return fail('Para reagendar pelo chat, aprove o pedido com data e horário.');
+  if(!['cancel','reschedule'].includes(b.action)||!b.expected_date||!b.expected_time||!validReceiptKey(b.receipt_key))return fail('Confirme o horário a alterar.');
   return changeBooking(db,user,b,true,{key:b.receipt_key,sub,waitUntil:context.waitUntil});
  }
  if(path==='/api/chat'||path==='/api/admin/chat'){
@@ -294,7 +200,7 @@ async function privateBody(request,context){const db=context.supabase,user=await
   if(method==='GET')return ok(await labelBookingReceipts((await rows(db.from('messages').select('id,body,created_at,sender').eq('user_sub',sub).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100))).reverse(),sub));
   if(method!=='POST')return fail('Método não permitido.',405);
   if(!sub||typeof b.body!=='string'||!b.body.trim()||b.body.length>2000||(b.message_id!==undefined&&(typeof b.message_id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(b.message_id))))return fail('Mensagem inválida.');
-  if(!ownerChat&&bookingIntentKind(b.body)==='reschedule')return ok({error:'Escolha a nova data e o horário para enviar seu pedido de reagendamento.',code:'PICK_RESCHEDULE_SLOT'},409);
+  if(!ownerChat&&bookingIntentKind(b.body)==='reschedule')return ok({error:'Escolha a nova data e o horário para reagendar.',code:'PICK_RESCHEDULE_SLOT'},409);
   const message={id:b.message_id||crypto.randomUUID(),user_sub:sub,sender:ownerChat?'OWNER':'CLIENT',body:b.body.trim(),created_at:now()};
   // Only the saved message in this conversation can cause notifications. Ignore exact retries.
   const fields='id,sender,body,created_at';

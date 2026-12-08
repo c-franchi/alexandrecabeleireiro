@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiFetch } from '@/imported/api-client';
 
 const sendUnconfirmed = 'Não consegui confirmar o envio. Seu texto foi preservado; tente enviar novamente.';
@@ -97,12 +97,12 @@ export function useChat({ path, sub = '', sender }) {
             setBusy(false);
         }
     }
-    function appendReceipt(message) {
+    const appendReceipt = useCallback((message, scroll = true) => {
         if (!message?.id) return;
         ++requestVersion.current;
         lastMessage.current = message.id;
-        scrollOnUpdate.current = true;
+        scrollOnUpdate.current = scroll;
         setMessages(current => current.some(item => item.id === message.id) ? current.map(item => item.id === message.id ? message : item) : [...current, message]);
-    }
+    }, []);
     return { messages, body, edit, status, busy, send, endRef, appendReceipt };
 }

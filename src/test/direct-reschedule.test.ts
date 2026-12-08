@@ -1,7 +1,6 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {privateDispatch} from '@/lib/salon.server';
 import {dayInSalon} from '@/imported/lib/booking';
-import {decodeRescheduleRequest} from '@/lib/chat-booking-receipt.server';
 
 type Data=Record<string,unknown>;
 const m=vi.hoisted(()=>({from:vi.fn(),rpc:vi.fn(),notify:vi.fn(),notices:vi.fn()}));
@@ -14,7 +13,7 @@ const req=(path:string,method:string,body:Data,admin=false)=>privateDispatch({pa
     from:m.from,auth:{getUser:async()=>({data:{user:{id:admin?'admin':sub,email:'test@example.test'}}})},
     rpc:async(name:string)=>({data:name==='has_role'?admin:name==='salon_occupancy'?slot.map(slot=>({slot})):null,error:null})
 }});
-const reschedule=()=>({id,action:'reschedule',expected_date:dayInSalon(),expected_time:'20:00',date:later,time:'14:00'});
+const reschedule=()=>({id,action:'reschedule',receipt_key:key,expected_date:dayInSalon(),expected_time:'20:00',date:later,time:'14:00'});
 function builder(table:string){
  const records=store[table]||[], filters:Array<(row:Data)=>boolean>=[];
  let mode='', values:Data={};
@@ -62,64 +61,41 @@ it('never forwards a text-only reschedule request, including from an older clien
  expect(m.notify).not.toHaveBeenCalled();
  expect(m.rpc).not.toHaveBeenCalled();
 });
-it('submits a pending proposal, moves the calendar only after an admin approves, and prevents approval twice',async()=>{
- const proposal=await req('/api/chat/bookings','PATCH',reschedule());
- expect(proposal).toMatchObject({status:201,body:{pending:true,message:{reschedule:{status:'PENDING'}}}});
- expect(store['bookings']?.[0]).toMatchObject({date:dayInSalon(),time:'20:00'});
- expect(m.rpc).not.toHaveBeenCalled();
- expect(m.notify).toHaveBeenCalledTimes(1);
- const decision={id:proposal.body.message.id,revision:proposal.body.message.reschedule.revision,sub,action:'approve'};
- expect((await req('/api/admin/chat/reschedules','PATCH',decision)).status).toBe(403);
- expect((await req('/api/admin/chat/reschedules','PATCH',{...decision,sub:'someone-else'},true)).status).toBe(404);
- const approved=await req('/api/admin/chat/reschedules','PATCH',decision,true);
- expect(approved).toMatchObject({status:200,body:{booking:{date:later,time:'14:00'},message:{reschedule:{status:'APPROVED'}},receipt:{sender:'SYSTEM'}}});
- expect(m.rpc).toHaveBeenCalledWith('salon_change_booking',expect.objectContaining({_action:'reschedule',_date:later,_time:'14:00'}));
+it('moves the booking directly, sends the ordinary notice and leaves a receipt in the conversation',async()=>{
+ const result=await req('/api/chat/bookings','PATCH',reschedule());
+ expect(result).toMatchObject({status:200,body:{booking:{date:later,time:'14:00'},receiptStored:true,message:{sender:'SYSTEM'}}});
  expect(store['bookings']?.[0]).toMatchObject({date:later,time:'14:00'});
- expect((await req('/api/admin/chat/reschedules','PATCH',decision,true)).status).toBe(200);
+ expect(m.rpc).toHaveBeenCalledWith('salon_change_booking',expect.objectContaining({_action:'reschedule',_date:later,_time:'14:00',_slots:['14:00','14:15']}));
+ expect(m.notices).toHaveBeenCalledWith(expect.any(String),'Agendamento remarcado',expect.any(String));
+ expect(m.notify).not.toHaveBeenCalled();
+ expect((await req('/api/chat','GET',{})).body).toEqual([expect.objectContaining({sender:'SYSTEM',body:expect.stringContaining('para 09/12/2026 às 14:00')})]);
+ expect((await req('/api/chat/bookings','PATCH',reschedule())).status).toBe(200);
  expect(m.rpc).toHaveBeenCalledTimes(1);
 });
-it('rechecks availability on approval and keeps the original calendar slot when the proposal was taken',async()=>{
- const proposal=await req('/api/chat/bookings','PATCH',reschedule());
- expect(proposal.status).toBe(201);
+it('keeps the original booking when the chosen time was taken before saving',async()=>{
  slot=['14:00'];
- expect((await req('/api/admin/chat/reschedules','PATCH',{id:proposal.body.message.id,revision:proposal.body.message.reschedule.revision,sub,action:'approve'},true)).status).toBe(409);
- expect(m.rpc).not.toHaveBeenCalled();
+ const result=await req('/api/chat/bookings','PATCH',reschedule());
+ expect(result.status).toBe(409);
  expect(store['bookings']?.[0]).toMatchObject({date:dayInSalon(),time:'20:00'});
- expect(await decodeRescheduleRequest(store['messages']?.[0],sub)).toMatchObject({status:'PENDING'});
+ expect(store['messages']).toHaveLength(0);
+ expect(m.rpc).not.toHaveBeenCalled();
+ expect(m.notices).not.toHaveBeenCalled();
 });
-it('cancels without approval, closes the pending request, and records the ordinary cancellation notice',async()=>{
- const proposal=await req('/api/chat/bookings','PATCH',reschedule());
- expect(proposal.status).toBe(201);
+it('reports conflict if another reservation wins the same slot at the moment of writing',async()=>{
+ m.rpc.mockResolvedValueOnce({data:null,error:{code:'23505'}});
+ const result=await req('/api/chat/bookings','PATCH',reschedule());
+ expect(result).toMatchObject({status:409,body:{error:expect.stringContaining('Seu horário anterior foi mantido')}});
+ expect(store['bookings']?.[0]).toMatchObject({date:dayInSalon(),time:'20:00'});
+ expect(store['messages']).toHaveLength(0);
+});
+it('still cancels with the usual notice and no approval workflow',async()=>{
  const result=await req('/api/chat/bookings','PATCH',{id,action:'cancel',expected_date:dayInSalon(),expected_time:'20:00',receipt_key:key});
  expect(result).toMatchObject({status:200,body:{booking:{status:'CANCELLED'},receiptStored:true}});
  expect(m.rpc).toHaveBeenCalledWith('salon_change_booking',expect.objectContaining({_action:'cancel'}));
  expect(m.notices).toHaveBeenCalledWith(expect.any(String),'Agendamento cancelado',expect.any(String));
- expect(await decodeRescheduleRequest(store['messages']?.[0],sub)).toMatchObject({status:'STALE'});
 });
-it('allows only one approval mutation for a pending request even when two decisions arrive together',async()=>{
- const proposal=await req('/api/chat/bookings','PATCH',reschedule());
- expect(proposal.status).toBe(201);
- const body={id:proposal.body.message.id,revision:proposal.body.message.reschedule.revision,sub,action:'approve'};
- const results=await Promise.all([req('/api/admin/chat/reschedules','PATCH',body,true),req('/api/admin/chat/reschedules','PATCH',body,true)]);
- expect(results.some(result=>result.status===200)).toBe(true);
- expect(m.rpc).toHaveBeenCalledTimes(1);
-});
-it('a declined proposal keeps the old booking and informs the customer',async()=>{
- const proposal=await req('/api/chat/bookings','PATCH',reschedule());
- expect(proposal.status).toBe(201);
- const result=await req('/api/admin/chat/reschedules','PATCH',{id:proposal.body.message.id,revision:proposal.body.message.reschedule.revision,sub,action:'decline'},true);
- expect(result).toMatchObject({status:200,body:{message:{reschedule:{status:'DECLINED'}}}});
- expect(store['bookings']?.[0]).toMatchObject({date:dayInSalon(),time:'20:00'});
- expect(m.rpc).not.toHaveBeenCalled();
- expect(m.notify).toHaveBeenLastCalledWith(sub,expect.stringContaining(':declined'),'OWNER');
-});
-it('rejects approval from a stale card after a new proposal replaces a declined one',async()=>{
- const proposal=await req('/api/chat/bookings','PATCH',reschedule());
- const old=proposal.body.message;
- const input={id:old.id,revision:old.reschedule.revision,sub};
- expect((await req('/api/admin/chat/reschedules','PATCH',{...input,action:'decline'},true)).status).toBe(200);
- const next=await req('/api/cliente/bookings','PATCH',{...reschedule(),time:'15:30'});
- expect(next).toMatchObject({status:201,body:{pending:true,message:{reschedule:{time:'15:30'}}}});
- expect((await req('/api/admin/chat/reschedules','PATCH',{...input,action:'approve'},true)).status).toBe(409);
+it('never applies a historic approval from a stale app',async()=>{
+ const result=await req('/api/admin/chat/reschedules','PATCH',{id,sub,action:'approve'},true);
+ expect(result.status).toBe(410);
  expect(m.rpc).not.toHaveBeenCalled();
 });
