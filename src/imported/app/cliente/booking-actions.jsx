@@ -9,7 +9,7 @@ export default function BookingActions({ id, bookingDate, bookingTime, paymentSt
     const [times, setTimes] = useState([]), [message, setMessage] = useState(''), [busy, setBusy] = useState(false);
     const [loading, setLoading] = useState(false), [availabilityError, setAvailabilityError] = useState('');
     const [chatRequired, setChatRequired] = useState(false), [chatAction, setChatAction] = useState('cancel');
-    const running = useRef(false), { confirm, dialog } = useConfirmAction();
+    const running = useRef(false), attempt = useRef(null), { confirm, dialog } = useConfirmAction();
     useEffect(() => {
         if (!open || !date) return;
         let active = true;
@@ -41,18 +41,23 @@ export default function BookingActions({ id, bookingDate, bookingTime, paymentSt
                 confirmLabel: 'Confirmar remarcação',
             });
             if (!confirmed) return;
-            const endpoint = sub ? '/api/admin/chat/bookings' : '/api/cliente/bookings';
+            const endpoint = sub ? '/api/admin/chat/bookings' : onUpdated ? '/api/chat/bookings' : '/api/cliente/bookings';
+            const signature = JSON.stringify([id, action, date, time, bookingDate, bookingTime]);
+            if (attempt.current?.signature !== signature) attempt.current = { signature, key: crypto.randomUUID() };
             const r = await fetch(endpoint, { method: 'PATCH', headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ id, action, date, time, expected_date: bookingDate, expected_time: bookingTime.slice(0,5), ...(sub ? { sub } : {}) }) });
+                body: JSON.stringify({ id, action, date, time, expected_date: bookingDate, expected_time: bookingTime.slice(0,5), ...(onUpdated ? { receipt_key: attempt.current.key } : {}), ...(sub ? { sub } : {}) }) });
             const d = await r.json();
             if (!r.ok) {
                 if (d.code === 'TIME_LIMIT_REACHED' || d.code === 'CONTACT_TO_CANCEL') { setChatRequired(true); setChatAction(action); }
                 throw Error(d.error || 'Falha ao atualizar.');
             }
-            if (onUpdated) { setOpen(false); onUpdated(action, date, time); }
+            if (onUpdated) {
+                if (!d.booking?.id) throw Error('Não consegui confirmar a alteração. Confira seus agendamentos antes de tentar novamente.');
+                setOpen(false); onUpdated(d, action);
+            }
             else window.location.reload();
         } catch (error) {
-            setMessage(error instanceof Error ? error.message : 'Falha ao atualizar.');
+            setMessage(error instanceof Error && !/failed to fetch|networkerror|load failed/i.test(error.message) ? error.message : 'Não consegui confirmar a alteração. Confira a agenda antes de tentar novamente.');
         } finally {
             running.current = false;
             setBusy(false);

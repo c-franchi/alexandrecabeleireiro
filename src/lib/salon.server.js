@@ -8,6 +8,7 @@ import {themes,isTheme} from '@/imported/lib/themes';
 import {canManagePlan} from './platform-policy';
 import {attendanceValue,maxAttendanceCents} from '@/imported/lib/attendance-pricing';
 import {profileComplete} from '@/imported/lib/profile-completion';
+import {bookingView,labelBookingReceipts,makeBookingReceipt,readReceipt,scopedReceiptKey,validReceiptKey} from './chat-booking-receipt.server';
 const ok=(body,status=200)=>({body,status});
 const fail=(message,status=400)=>ok({error:message},status);
 const now=()=>new Date().toISOString();
@@ -57,10 +58,59 @@ async function saveConfig(db,key,value){await write(db.from('settings').upsert({
 async function userDetails(context){const {data,error}=await context.supabase.auth.getUser();if(error||!data.user)throw Error('Sign in required');return data.user;}
 function goodService(b){return typeof b.name==='string'&&b.name.trim().length>0&&b.name.length<=100&&Number.isInteger(b.duration_min)&&b.duration_min>=15&&b.duration_min<=480&&b.duration_min%15===0&&Number.isInteger(b.price_cents)&&b.price_cents>=0&&b.price_cents<=10000000;}
 async function reserve(db,user,b,adminMode=false){if(!b||!validDate(b.date)||!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(b.time||'')||!b.name?.trim()||b.name.length>100||!/^\+?[\d()\s-]{8,20}$/.test(b.phone||''))return fail('Confira serviço, data, horário, nome e telefone.');if(!adminMode&&(b.acceptedLegal!==true||b.legalVersion!=='2026-09-26'))return fail('Aceite os Termos de Serviço para confirmar.');const settings=await config(db),service=await row(db.from('services').select('*').eq('id',b.service).eq('active',1));if(!service)return fail('Serviço indisponível.',404);if(!(await availability(db,b.service,b.date,settings)).includes(b.time))return fail('Horário indisponível.',409);const method=service.professional_id&&service.professional_id!==MAIN?'IN_PERSON':b.payment_method||'IN_PERSON';if(service.price_variable&&method==='PIX')return fail('O valor é combinado após avaliação. Reserve sem pagamento antecipado.');if(method==='PIX'&&!settings.pix)return fail('Pix ainda não configurado. Escolha pagar no atendimento.',409);if(adminMode&&service.price_variable&&b.payment==='PAID_NOW')return fail('Defina o valor após avaliação.');const admin=await privileged();const {data,error}=await admin.rpc('salon_create_booking',{_user:user.id,_service:b.service,_date:b.date,_time:b.time,_name:b.name.trim(),_phone:b.phone.trim(),_method:method,_slots:occupiedSlotsFor(b.time,service.duration_min,parseBlocks(service.interleaved_blocks,service.duration_min))});if(error)return fail('Esse horário acabou de ser reservado ou bloqueado.',409);if(adminMode&&b.payment==='PAID_NOW')await write(admin.from('bookings').update({payment_status:'PAID'}).eq('id',data));if(service.professional_id===MAIN)await deliverOwnerNotifications().catch(()=>{});const reserved=await row(admin.from('bookings').select('*,services(name)').eq('id',data));if(reserved)await notifyBooking(reserved,'confirmed',`booking:${data}:confirmed`).catch(()=>{});return ok({id:data,expiresAt:method==='PIX'?new Date(Date.now()+15*60000).toISOString():null},201);}
-async function changeBooking(db,user,b,isAdmin){let query=db.from('bookings').select('*,services(*)').eq('id',b.id);if(!isAdmin)query=query.eq('user_sub',user.id);const booking=await row(query);if(!booking)return fail('Agendamento não encontrado.',404);if(booking.status==='CANCELLED')return fail('Agendamento cancelado.',409);
+async function finishBookingChange(admin,booking,current,kind,eventId,receipt){
+ const main=booking.professional_id===MAIN;
+ let message=null;
+ if(receipt){
+  try{message=await makeBookingReceipt(admin,booking,current,kind==='cancelled'?'cancel':'reschedule',receipt.key);}
+  catch(error){console.error('Booking changed but chat receipt was not confirmed',error?.code||'write');}
+ }
+ const delivery=(async()=>{
+  if(main)await recordOwnerNotice(eventId,kind==='cancelled'?'Agendamento cancelado':'Agendamento remarcado',`${booking.name} · ${current.date} às ${current.time}.`).catch(()=>{});
+  await notifyBooking(current,kind,eventId).catch(()=>{});
+  if(main)await deliverOwnerNotifications().catch(()=>{});
+ })();
+ if(receipt?.waitUntil){try{receipt.waitUntil(delivery);}catch{await delivery;}}else await delivery;
+ return receipt?ok({ok:true,booking:bookingView(current),message,receiptStored:Boolean(message)}):ok({ok:true});
+}
+async function changeBooking(db,user,b,isAdmin,receipt){
+ let query=db.from('bookings').select('*,services(*)').eq('id',b.id);
+ if(!isAdmin)query=query.eq('user_sub',user.id);
+ if(receipt?.sub)query=query.eq('user_sub',receipt.sub).eq('professional_id',MAIN);
+ const booking=await row(query);if(!booking)return fail('Agendamento não encontrado.',404);
+ if(receipt){
+  receipt={...receipt,key:await scopedReceiptKey(receipt.key,booking,b)};
+  const prior=await readReceipt(await privileged(),booking.user_sub,receipt.key);
+  if(prior)return ok({ok:true,booking:bookingView(booking),message:prior,receiptStored:true});
+ }
+ if(booking.status==='CANCELLED')return fail('Agendamento cancelado.',409);
+ if(receipt&&salonTimeStamp(booking.date,booking.time)<=Date.now())return fail('Este horário já passou.',409);
  if(b.expected_date!==undefined&&(booking.date!==b.expected_date||booking.time?.slice(0,5)!==b.expected_time))return fail('O horário mudou. Confira a agenda antes de tentar de novo.',409);
- if(isAdmin&&['cancel','reschedule','edit','quote','attendance-value'].includes(b.action)&&await row(db.from('service_completions').select('id').eq('booking_id',b.id).is('voided_at',null)))return fail('Estorne a conclusão antes de alterar o atendimento.',409);if(isAdmin&&['attendance-value','quote','paid'].includes(b.action))return changeAttendancePrice(booking,user,b);
- const settings=await config(db),rules=settings.booking_rules||parseBookingRules(null);if(!isAdmin&&salonTimeStamp(booking.date,booking.time)<Date.now()+rules.cancelHours*3600000)return ok({error:`Alterações precisam ser solicitadas com pelo menos ${rules.cancelHours} horas de antecedência. Peça ajuda ao profissional pelo chat.`,code:'TIME_LIMIT_REACHED'},409);if(!isAdmin&&booking.payment_status==='PAID'&&b.action==='cancel')return ok({error:'Este agendamento já foi pago. Peça ao profissional para confirmar o cancelamento e combinar o reembolso.',code:'CONTACT_TO_CANCEL'},409);const admin=await privileged();const main=booking.professional_id===MAIN;if(b.action==='cancel'){await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'cancel'}));if(main)await recordOwnerNotice(`booking:${b.id}:cancelled`,'Agendamento cancelado',`${booking.name} · ${booking.date} às ${booking.time}.`).catch(()=>{});await notifyBooking(booking,'cancelled',`booking:${b.id}:cancelled`).catch(()=>{});if(main)await deliverOwnerNotifications().catch(()=>{});return ok({ok:true});}if(b.action==='reschedule'||(isAdmin&&b.action==='edit')){const selectedId=isAdmin&&b.action==='edit'?b.service_id:booking.service_id;const service=await row(db.from('services').select('*').eq('id',selectedId));if(!service||service.professional_id!==booking.professional_id)return fail('Serviço indisponível.');if(isAdmin&&b.action==='edit'&&(booking.payment_status==='PAID'||booking.attendance_pricing)&&selectedId!==booking.service_id)return fail('Um atendimento pago ou com valor final registrado não pode trocar de serviço.',409);if(!validDate(b.date)||!(await availability(db,selectedId,b.date,settings,b.id)).includes(b.time))return fail('Horário indisponível.',409);await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'reschedule',_date:b.date,_time:b.time,_slots:occupiedSlotsFor(b.time,service.duration_min,parseBlocks(service.interleaved_blocks,service.duration_min))}));if(isAdmin&&b.action==='edit'){if(!b.name?.trim()||!/^\+?[\d()\s-]{8,20}$/.test(b.phone||''))return fail('Nome ou telefone inválido.');await write(admin.from('bookings').update({name:b.name,phone:b.phone,service_id:selectedId,...(selectedId===booking.service_id?{}:{price_cents:service.price_cents,price_variable:service.price_variable})}).eq('id',b.id));}const eventId=`booking:${b.id}:rescheduled:${b.date}:${b.time}:${selectedId}`;if(main)await recordOwnerNotice(eventId,'Agendamento remarcado',`${booking.name} · ${b.date} às ${b.time}.`).catch(()=>{});await notifyBooking({...booking,date:b.date,time:b.time,services:service},'rescheduled',eventId).catch(()=>{});if(main)await deliverOwnerNotifications().catch(()=>{});return ok({ok:true});}return fail('Ação não disponível.');}
+ if(isAdmin&&['cancel','reschedule','edit','quote','attendance-value'].includes(b.action)&&await row(db.from('service_completions').select('id').eq('booking_id',b.id).is('voided_at',null)))return fail('Estorne a conclusão antes de alterar o atendimento.',409);
+ if(isAdmin&&['attendance-value','quote','paid'].includes(b.action))return changeAttendancePrice(booking,user,b);
+ const settings=await config(db),rules=settings.booking_rules||parseBookingRules(null);
+ if(!isAdmin&&salonTimeStamp(booking.date,booking.time)<Date.now()+rules.cancelHours*3600000)return ok({error:`Alterações precisam ser solicitadas com pelo menos ${rules.cancelHours} horas de antecedência. Peça ajuda ao profissional pelo chat.`,code:'TIME_LIMIT_REACHED'},409);
+ if(!isAdmin&&booking.payment_status==='PAID'&&b.action==='cancel')return ok({error:'Este agendamento já foi pago. Peça ao profissional para confirmar o cancelamento e combinar o reembolso.',code:'CONTACT_TO_CANCEL'},409);
+ const admin=await privileged();
+ if(b.action==='cancel'){
+  await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'cancel'}));
+  return finishBookingChange(admin,booking,{...booking,status:'CANCELLED'},'cancelled',`booking:${b.id}:cancelled`,receipt);
+ }
+ if(b.action==='reschedule'||(isAdmin&&b.action==='edit')){
+  const selectedId=isAdmin&&b.action==='edit'?b.service_id:booking.service_id;
+  const service=await row(db.from('services').select('*').eq('id',selectedId));
+  if(!service||service.professional_id!==booking.professional_id)return fail('Serviço indisponível.');
+  if(isAdmin&&b.action==='edit'&&(booking.payment_status==='PAID'||booking.attendance_pricing)&&selectedId!==booking.service_id)return fail('Um atendimento pago ou com valor final registrado não pode trocar de serviço.',409);
+  if(!validDate(b.date)||!(await availability(db,selectedId,b.date,settings,b.id)).includes(b.time))return fail('Horário indisponível.',409);
+  await write(admin.rpc('salon_change_booking',{_id:b.id,_user:user.id,_action:'reschedule',_date:b.date,_time:b.time,_slots:occupiedSlotsFor(b.time,service.duration_min,parseBlocks(service.interleaved_blocks,service.duration_min))}));
+  if(isAdmin&&b.action==='edit'){
+   if(!b.name?.trim()||!/^\+?[\d()\s-]{8,20}$/.test(b.phone||''))return fail('Nome ou telefone inválido.');
+   await write(admin.from('bookings').update({name:b.name,phone:b.phone,service_id:selectedId,...(selectedId===booking.service_id?{}:{price_cents:service.price_cents,price_variable:service.price_variable})}).eq('id',b.id));
+  }
+  return finishBookingChange(admin,booking,{...booking,date:b.date,time:b.time,services:service},'rescheduled',`booking:${b.id}:rescheduled:${b.date}:${b.time}:${selectedId}`,receipt);
+ }
+ return fail('Ação não disponível.');
+}
 async function changeAttendancePrice(booking,user,b){
  if(booking.payment_method!=='IN_PERSON'||booking.payment_status==='PAID')return fail('Pagamento já confirmado ou reservado por Pix. Não altere o valor aqui.',409);
  const hasPricing=Object.hasOwn(booking,'attendance_pricing');
@@ -115,6 +165,11 @@ async function privateBody(request,context){const db=context.supabase,user=await
  if(path==='/api/cliente/orders'){if(method==='POST')return checkout(b,db,user);return ok(await salesWithItems(db,user.id));}
  if(path==='/api/cliente/pix'){const booking=await row(db.from('bookings').select('*').eq('id',url.searchParams.get('id')).eq('user_sub',user.id).eq('payment_method','PIX'));if(!booking)return fail('Reserva não encontrada.',404);const settings=await config(db);if(!settings.pix)return fail('Dados Pix ainda não configurados.',503);return ok({code:pixPayload(settings.pix.key,settings.pix.name,settings.pix.city,booking.price_cents,booking.id),amount:booking.price_cents,key:settings.pix.key,name:settings.pix.name,expiresAt:booking.payment_status==='AWAITING_PAYMENT'?new Date(Date.parse(booking.created_at)+900000).toISOString():null});}
  if(path==='/api/cliente/receipt'){b.id=b.id||b.booking;const booking=await row(db.from('bookings').select('*').eq('id',b.id).eq('user_sub',user.id));if(!booking||booking.status==='CANCELLED')return fail('Reserva não encontrada.',404);if(booking.payment_method!=='PIX'||booking.payment_status==='PAID')return fail('Comprovante não disponível.',409);const key=await upload(db,b.receipt||b.file,'salon-receipts',user.id);const admin=await privileged();await write(admin.from('bookings').update({receipt_key:key,payment_status:'REVIEW'}).eq('id',b.id).eq('user_sub',user.id));return ok({ok:true});}
+ if(path==='/api/chat/bookings'){
+  if(method!=='PATCH')return fail('Método não permitido.',405);
+  if(!['cancel','reschedule'].includes(b.action)||!b.expected_date||!b.expected_time||!validReceiptKey(b.receipt_key))return fail('Confirme o horário a alterar.');
+  return changeBooking(db,user,b,false,{key:b.receipt_key,waitUntil:context.waitUntil});
+ }
  if(path==='/api/admin/chat/bookings'){
   const sub=method==='GET'?url.searchParams.get('sub'):b.sub;
   if(typeof sub!=='string'||!sub.length||sub.length>100)return fail('Selecione a conversa.');
@@ -131,15 +186,13 @@ async function privateBody(request,context){const db=context.supabase,user=await
    return ok(upcoming.filter(item=>salonTimeStamp(item.date,item.time)>Date.now()).map(({services,...item})=>({...item,service_name:services?.name})));
   }
   if(method!=='PATCH')return fail('Método não permitido.',405);
-  if(!['cancel','reschedule'].includes(b.action)||!b.expected_date||!b.expected_time)return fail('Confirme o horário a alterar.');
-  const own=await row(scoped().eq('id',b.id));
-  if(!own||salonTimeStamp(own.date,own.time)<=Date.now())return fail('Agendamento futuro não encontrado nesta conversa.',404);
-  return changeBooking(db,user,b,true);
+  if(!['cancel','reschedule'].includes(b.action)||!b.expected_date||!b.expected_time||!validReceiptKey(b.receipt_key))return fail('Confirme o horário a alterar.');
+  return changeBooking(db,user,b,true,{key:b.receipt_key,sub,waitUntil:context.waitUntil});
  }
  if(path==='/api/chat'||path==='/api/admin/chat'){
   const ownerChat=isAdmin&&path==='/api/admin/chat', sub=ownerChat?(b.sub||url.searchParams.get('sub')):user.id;
   if(method==='GET'&&!sub){const [profiles,own,talks]=await Promise.all([rows(db.from('profiles').select('id,name,email')),rows(db.from('bookings').select('user_sub').eq('professional_id',MAIN)),rows(db.from('messages').select('user_sub'))]);const mine=new Set([...own,...talks].map(v=>v.user_sub));const proUsers=new Set((await rows(db.from('professionals').select('user_id'))).map(v=>v.user_id));return ok(profiles.filter(p=>!proUsers.has(p.id)&&mine.has(p.id)).map(p=>({...p,sub:p.id,latest:''})));}
-  if(method==='GET')return ok((await rows(db.from('messages').select('*').eq('user_sub',sub).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100))).reverse());
+  if(method==='GET')return ok(await labelBookingReceipts((await rows(db.from('messages').select('id,body,created_at,sender').eq('user_sub',sub).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100))).reverse(),sub));
   if(method!=='POST')return fail('Método não permitido.',405);
   if(!sub||typeof b.body!=='string'||!b.body.trim()||b.body.length>2000||(b.message_id!==undefined&&(typeof b.message_id!=='string'||!/^[a-zA-Z0-9_-]{1,100}$/.test(b.message_id))))return fail('Mensagem inválida.');
   const message={id:b.message_id||crypto.randomUUID(),user_sub:sub,sender:ownerChat?'OWNER':'CLIENT',body:b.body.trim(),created_at:now()};

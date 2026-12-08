@@ -13,7 +13,9 @@ export function bookingIntent(body = '') {
 }
 
 export function activeBookingRequest(messages) {
-    const latestClient = messages.findLast(message => message.sender === 'CLIENT');
+    const requestIndex = messages.findLastIndex(message => message.sender === 'CLIENT');
+    const latestClient = messages[requestIndex];
+    if (latestClient && messages.slice(requestIndex + 1).some(message => message.sender === 'SYSTEM')) return null;
     return latestClient && !latestClient.pending && bookingIntent(latestClient.body) ? latestClient : null;
 }
 

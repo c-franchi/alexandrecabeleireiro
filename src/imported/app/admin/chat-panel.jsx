@@ -33,7 +33,7 @@ export default function AdminChat() {
 
 function Conversation({ contact }) {
     const sub = contact.sub;
-    const { messages, body, edit, status, busy, send, endRef } = useChat({ path: '/api/admin/chat', sub, sender: 'OWNER' });
+    const { messages, body, edit, status, busy, send, endRef, appendReceipt } = useChat({ path: '/api/admin/chat', sub, sender: 'OWNER' });
     const request = activeBookingRequest(messages), requestId = request?.id;
     const [bookings, setBookings] = useState([]), [loading, setLoading] = useState(false), [error, setError] = useState('');
     const [revision, setRevision] = useState(0);
@@ -50,8 +50,8 @@ function Conversation({ contact }) {
         return () => { active = false; };
     }, [sub, requestId, revision]);
     return <><header className="chat-conversation-head"><span className="chat-avatar">{contact.name.trim().charAt(0).toUpperCase()}</span><div><strong>{contact.name}</strong><small>Conversa privada</small></div></header>
-        <div className="chat-messages whatsapp-chat" aria-live="polite">{messages.length ? messages.map(message => <article key={message.id} className={`chat-bubble ${message.sender === 'OWNER' ? 'outgoing' : 'incoming'}`}><p>{message.body}</p><time>{message.pending ? 'Enviando…' : message.created_at ? new Date(message.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}</time></article>) : <p className="chat-empty"><MessageCircle size={24}/>As mensagens desta conversa aparecerão aqui.</p>}<div ref={endRef}/></div>
-        {request && <ChatBookings key={request.id} request={request} bookings={bookings} sub={sub} updated={() => setRevision(value => value + 1)} loading={loading} error={error}/>}
+        <div className="chat-messages whatsapp-chat" aria-live="polite">{messages.length ? messages.map(message => <article key={message.id} className={`chat-bubble ${message.sender === 'SYSTEM' ? 'chat-system' : message.sender === 'OWNER' ? 'outgoing' : 'incoming'}`}> {message.sender === 'SYSTEM' && <strong>Atualização da agenda</strong>}<p>{message.body}</p><time>{message.pending ? 'Enviando…' : message.created_at ? new Date(message.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''}</time></article>) : <p className="chat-empty"><MessageCircle size={24}/>As mensagens desta conversa aparecerão aqui.</p>}<div ref={endRef}/></div>
+        {request && <ChatBookings key={request.id} request={request} bookings={bookings} sub={sub} updated={result => { appendReceipt(result.message); setBookings(current => current.map(booking => booking.id === result.booking.id ? { ...booking, ...result.booking } : booking)); setRevision(value => value + 1); }} loading={loading} error={error}/>}
         <form className="admin-chat-compose" onSubmit={send}><textarea aria-label="Resposta" placeholder="Digite uma mensagem" required maxLength={2000} rows={2} value={body} onChange={event => edit(event.target.value)} disabled={busy}/><Button className="button" type="submit" aria-label="Enviar mensagem" title={busy ? 'Enviando mensagem' : 'Enviar mensagem'} disabled={busy || !body.trim()}><Send size={19}/></Button></form>{status && <p role="status">{status}</p>}
     </>;
 }

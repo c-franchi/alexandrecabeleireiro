@@ -20,9 +20,11 @@ export default function ChatBookings({ request, bookings, sub = '', updated, loa
             {chosen && <><p><strong>{chosen.service_name || 'Atendimento'}</strong> · {format(chosen)}</p>
                 <BookingActions key={chosen.id + chosen.date + chosen.time} id={chosen.id}
                     bookingDate={chosen.date} bookingTime={chosen.time.slice(0,5)} paymentStatus={chosen.payment_status} sub={sub}
-                    onUpdated={(action, date, time) => {
-                        setLastChange(action === 'cancel' ? 'Agendamento cancelado.' : `Agendamento remarcado para ${date.split('-').reverse().join('/')} às ${time}.`);
-                        updated?.();
+                    onUpdated={(result, action) => {
+                        if (!result.receiptStored) setLastChange(action === 'cancel'
+                            ? 'Agendamento cancelado. Não foi possível registrar a confirmação no chat.'
+                            : `Agendamento reagendado para ${format(result.booking)}. Não foi possível registrar a confirmação no chat.`);
+                        updated?.(result);
                     }}/>
             </>}
         </>}

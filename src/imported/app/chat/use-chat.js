@@ -97,5 +97,12 @@ export function useChat({ path, sub = '', sender }) {
             setBusy(false);
         }
     }
-    return { messages, body, edit, status, busy, send, endRef };
+    function appendReceipt(message) {
+        if (!message?.id) return;
+        ++requestVersion.current;
+        lastMessage.current = message.id;
+        scrollOnUpdate.current = true;
+        setMessages(current => current.some(item => item.id === message.id) ? current : [...current, message]);
+    }
+    return { messages, body, edit, status, busy, send, endRef, appendReceipt };
 }

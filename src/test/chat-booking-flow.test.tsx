@@ -11,6 +11,9 @@ vi.mock('@/integrations/supabase/client.server',()=>({supabaseAdmin:{rpc:mocks.r
 const booking={id:'b1',service_id:'s1',service_name:'Corte',date:'2099-12-08',time:'15:00',created_at:'2026-12-08T00:00:00Z',status:'CONFIRMED',payment_status:'PENDING'};
 const message={id:'m1',sender:'CLIENT',body:'Quero cancelar meu horário',created_at:'2026-12-08T17:30:00Z'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status});
+const cancelled={ok:true,booking:{...booking,id:'b2',status:'CANCELLED'},receiptStored:true,message:{id:'receipt-cancel',sender:'SYSTEM',body:'Agendamento cancelado: Corte, 08/12/2099 às 16:00.',created_at:'2026-12-08T17:31:00Z'}};
+const moved={ok:true,booking:{...booking,date:'2099-12-10',time:'09:30'},receiptStored:true,message:{id:'receipt-move',sender:'SYSTEM',body:'Agendamento reagendado para 10/12/2099 às 09:30.',created_at:'2026-12-08T17:31:00Z'}};
+
 
 beforeEach(()=>{mocks.api.mockReset();mocks.notify.mockReset();mocks.rpc.mockReset();});
 
@@ -52,7 +55,7 @@ it('restores a failed draft and reuses its id on retry without showing sent',asy
  expect(screen.queryByText('Mensagem enviada.')).not.toBeInTheDocument();
 });
 it('does not cancel or pick an appointment automatically when more than one matches',async()=>{
- mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='PATCH'?reply({ok:true}):reply([message]));
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='PATCH'?reply(cancelled):reply([message]));
  const updated=vi.fn();
  render(<ClientChat bookings={[booking,{...booking,id:'b2',time:'16:00'}]} updated={updated}/>);
  const choose=await screen.findByRole('combobox',{name:'Qual agendamento?'});
@@ -63,13 +66,14 @@ it('does not cancel or pick an appointment automatically when more than one matc
  const dialog=await screen.findByRole('alertdialog');
  expect(mocks.api.mock.calls.filter(([,options])=>options?.method==='PATCH')).toHaveLength(0);
  fireEvent.click(within(dialog).getByRole('button',{name:'Cancelar agendamento'}));
- await screen.findByText('Agendamento cancelado.');
+ await screen.findByText(cancelled.message.body);
+ expect(screen.getByText('Atualização da agenda')).toBeVisible();
  const [,options]=mocks.api.mock.calls.find(([,options])=>options?.method==='PATCH')!;
  expect(JSON.parse(options.body)).toMatchObject({id:'b2',action:'cancel',expected_time:'16:00'});
- expect(updated).toHaveBeenCalled();
+ expect(updated).toHaveBeenCalledWith(cancelled.booking);
 });
 it('loads new times and requires a separate reschedule confirmation inside the chat',async()=>{
- mocks.api.mockImplementation(async (path:string,opts?:{method?:string})=>path.includes('/availability?')?reply({times:['09:30']}):opts?.method==='PATCH'?reply({ok:true}):reply([message]));
+ mocks.api.mockImplementation(async (path:string,opts?:{method?:string})=>path.includes('/availability?')?reply({times:['09:30']}):opts?.method==='PATCH'?reply(moved):reply([message]));
  render(<ClientChat bookings={[booking]}/>);
  fireEvent.click(await screen.findByRole('button',{name:'Reagendar'}));
  fireEvent.change(screen.getByLabelText('Nova data'),{target:{value:'2099-12-10'}});
@@ -79,7 +83,7 @@ it('loads new times and requires a separate reschedule confirmation inside the c
  const dialog=await screen.findByRole('alertdialog',{name:'Confirmar novo horário?'});
  expect(mocks.api.mock.calls.filter(([,options])=>options?.method==='PATCH')).toHaveLength(0);
  fireEvent.click(within(dialog).getByRole('button',{name:'Confirmar remarcação'}));
- expect(await screen.findByText('Agendamento remarcado para 10/12/2099 às 09:30.')).toBeVisible();
+ expect(await screen.findByText(moved.message.body)).toBeVisible();
 });
 function dbFor(role=false,bookings:Record<string,unknown>[]=[]){
  const saved={...message,body:'Olá'};
@@ -113,7 +117,7 @@ it('responds after saving chat without waiting for background delivery on an edg
  await waitUntil.mock.calls[0]?.[0];
 });
 it('does not allow switching the chat booking to a different client or bypassing admin permissions',async()=>{
- const body={sub:'client',id:'b1',action:'cancel',expected_date:booking.date,expected_time:booking.time};
+ const body={sub:'client',id:'b1',action:'cancel',expected_date:booking.date,expected_time:booking.time,receipt_key:'23456789-abcd-1234-9abc-123456789012'};
  const other={...booking,user_sub:'different',professional_id:'00000000-0000-0000-0000-000000000000'};
  const data={path:'/api/admin/chat/bookings',method:'PATCH',body};
  expect((await privateDispatch(data,{supabase:dbFor(false,[other])})).status).toBe(403);
@@ -153,4 +157,21 @@ it('keeps the draft and makes a manual retry use the same ID when the network ca
  await screen.findByText(status);
  const [first,second]=mocks.api.mock.calls.filter(([,options])=>options?.method==='POST');
  expect(JSON.parse(first![1].body).message_id).toBe(JSON.parse(second![1].body).message_id);
+});
+
+it('continues to show the saved receipt after reopening the chat, without reopening the old request',async()=>{
+ mocks.api.mockImplementation(async()=>reply([message,moved.message]));
+ render(<ClientChat bookings={[booking]}/>);
+ expect(await screen.findByText(moved.message.body)).toBeVisible();
+ expect(screen.queryByRole('button',{name:'Reagendar'})).not.toBeInTheDocument();
+});
+
+it('shows the real agenda result even if the chat receipt could not be saved',async()=>{
+ const updated=vi.fn();
+ mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='PATCH'?reply({...cancelled,receiptStored:false,message:null}):reply([message]));
+ render(<ClientChat bookings={[booking]} updated={updated}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Cancelar agendamento'}));
+ fireEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button',{name:'Cancelar agendamento'}));
+ expect(await screen.findByText('Agendamento cancelado. Não foi possível registrar a confirmação no chat.')).toBeVisible();
+ expect(updated).toHaveBeenCalledWith(cancelled.booking);
 });
