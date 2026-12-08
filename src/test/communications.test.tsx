@@ -11,7 +11,7 @@ import {notifyBooking, notifyChat, sendEmail, sendPush, reminderJob} from '@/lib
 const booking = {id:'test-booking',user_sub:'test-customer',name:'Pessoa Fictícia',date:'2026-12-01',time:'10:00',services:{name:'Corte Masculino'},payment_status:'PENDING'};
 function query(data: unknown, error: unknown = null) {
   const q: Record<string, unknown> = {};
-  for (const name of ['select','eq','in','lt','gte','lte','order','limit','insert','upsert','update','delete']) q[name] = vi.fn(() => q);
+  for (const name of ['select','eq','in','lt','gte','lte','is','order','limit','insert','upsert','update','delete']) q[name] = vi.fn(() => q);
   q['maybeSingle'] = vi.fn(async () => ({data,error}));
   q['then'] = (resolve: (r: unknown) => unknown) => Promise.resolve({data,error}).then(resolve);
   return q;
@@ -92,6 +92,43 @@ describe('operational delivery', () => {
     const log=vi.spyOn(console,'error').mockImplementation(()=>{});
     expect(await sendEmail('cliente@example.test','test','test','test')).toEqual({sent:false,reason:'provider_rejected_403'});
     log.mockRestore();
+  });
+  it('pushes a new client message directly to the salon administrator, without depending on the recent inbox or email', async () => {
+    vi.stubEnv('VAPID_PUBLIC_KEY','public-test');vi.stubEnv('VAPID_PRIVATE_KEY','private-test');
+    vi.stubEnv('VAPID_SUBJECT','mailto:teste@example.test');vi.stubEnv('RESEND_API_KEY','');
+    const roleQuery=query([{user_id:'salon-admin'}]), inbox=query(null);
+    const endpoint='https://fcm.googleapis.com/fcm/send/synthetic';
+    const subscriptions=query([{endpoint,p256dh:'synthetic',auth:'synthetic'}]);
+    mocks.from.mockImplementation((table:string)=>({
+      settings:query(settings),user_roles:roleQuery,push_subscriptions:subscriptions,owner_notifications:inbox,
+    })[table]||query(null));
+    mocks.payload.mockResolvedValue({method:'POST',body:'encrypted'});
+    await notifyChat('test-customer','test-message','CLIENT');
+    expect(inbox['upsert']).toHaveBeenCalledWith(expect.objectContaining({id:'chat:test-message',kind:'CHAT'}),expect.anything());
+    expect(inbox['select']).not.toHaveBeenCalled();
+    expect(roleQuery['eq']).toHaveBeenCalledWith('role','admin');
+    expect(subscriptions['eq']).toHaveBeenCalledWith('user_sub','salon-admin');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledWith(endpoint,expect.objectContaining({method:'POST',body:'encrypted'}));
+    const event=JSON.parse(mocks.payload.mock.calls[0]?.[0].data);
+    expect(event).toMatchObject({tag:'owner:chat:test-message',url:'/admin/chat?sub=test-customer'});
+    expect(event.body).not.toContain('test-customer');
+  });
+  it('does not push the same notice twice to the same device and releases a failed delivery for retry', async () => {
+    vi.stubEnv('VAPID_PUBLIC_KEY','public-test');vi.stubEnv('VAPID_PRIVATE_KEY','private-test');vi.stubEnv('VAPID_SUBJECT','mailto:teste@example.test');
+    const deliveries=query(null,{code:'23505'}), retry=query(null);
+    const subscriptions=query([{endpoint:'https://fcm.googleapis.com/fcm/send/test',p256dh:'synthetic',auth:'synthetic'}]);
+    let claim=deliveries;
+    mocks.from.mockImplementation((table:string)=>table==='push_deliveries'?claim:table==='push_subscriptions'?subscriptions:query(settings));
+    expect((await sendPush('owner','notice','title','body','/admin/chat')).sent).toBe(0);
+    expect(fetch).not.toHaveBeenCalled();
+    claim=retry;
+    mocks.payload.mockResolvedValue({method:'POST',body:'encrypted'});
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null,{status:503}));
+    const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+    try{expect((await sendPush('owner','notice','title','body','/admin/chat')).sent).toBe(0);}finally{log.mockRestore();}
+    expect(retry['delete']).toHaveBeenCalled();
+    expect(retry['eq']).toHaveBeenCalledWith('id',expect.stringMatching(/^notice:/));
   });
   it('sends a professional chat reply only to that conversation customer', async () => {
     await notifyChat('test-customer','test-message','OWNER');

@@ -1,6 +1,6 @@
 import {createClient} from '@supabase/supabase-js';
 
-import {notifyBooking,notifyChat,recordOwnerNotice,deliverOwnerNotifications} from './salon-notifications.server';
+import {notifyBooking,notifyChat,recordOwnerNotice,deliverOwnerNotifications,pushPublicKey} from './salon-notifications.server';
 import {defaultBrand as defaults, resolveInstallationBrand} from '@/imported/lib/brand';
 import {availableTimes,parseSchedule,parseBookingRules,parseClosedInterval,parseBlocks,occupiedSlotsFor,validSchedule,validClosedInterval,validDate,salonTimeStamp,dayInSalon} from '@/imported/lib/booking';
 import {apiModule,canUse,planFrom,isPlan} from '@/imported/lib/plans';
@@ -106,7 +106,24 @@ async function privateBody(request,context){const db=context.supabase,user=await
  if(path==='/api/cliente/pix'){const booking=await row(db.from('bookings').select('*').eq('id',url.searchParams.get('id')).eq('user_sub',user.id).eq('payment_method','PIX'));if(!booking)return fail('Reserva não encontrada.',404);const settings=await config(db);if(!settings.pix)return fail('Dados Pix ainda não configurados.',503);return ok({code:pixPayload(settings.pix.key,settings.pix.name,settings.pix.city,booking.price_cents,booking.id),amount:booking.price_cents,key:settings.pix.key,name:settings.pix.name,expiresAt:booking.payment_status==='AWAITING_PAYMENT'?new Date(Date.parse(booking.created_at)+900000).toISOString():null});}
  if(path==='/api/cliente/receipt'){b.id=b.id||b.booking;const booking=await row(db.from('bookings').select('*').eq('id',b.id).eq('user_sub',user.id));if(!booking||booking.status==='CANCELLED')return fail('Reserva não encontrada.',404);if(booking.payment_method!=='PIX'||booking.payment_status==='PAID')return fail('Comprovante não disponível.',409);const key=await upload(db,b.receipt||b.file,'salon-receipts',user.id);const admin=await privileged();await write(admin.from('bookings').update({receipt_key:key,payment_status:'REVIEW'}).eq('id',b.id).eq('user_sub',user.id));return ok({ok:true});}
  if(path==='/api/chat'||path==='/api/admin/chat'){const sub=isAdmin&&path.includes('/admin/')?(b.sub||url.searchParams.get('sub')):user.id;if(method==='GET'&&!sub){const [profiles,own,talks]=await Promise.all([rows(db.from('profiles').select('id,name,email')),rows(db.from('bookings').select('user_sub').eq('professional_id',MAIN)),rows(db.from('messages').select('user_sub'))]);const mine=new Set([...own,...talks].map(v=>v.user_sub));const proUsers=new Set((await rows(db.from('professionals').select('user_id'))).map(v=>v.user_id));return ok(profiles.filter(p=>!proUsers.has(p.id)&&mine.has(p.id)).map(p=>({...p,sub:p.id,latest:''})));}if(method==='GET')return ok(await rows(db.from('messages').select('*').eq('user_sub',sub).order('created_at').limit(100)));if(!sub||typeof b.body!=='string'||!b.body.trim()||b.body.length>2000)return fail('Mensagem inválida.');const messageId=b.message_id||crypto.randomUUID(),sender=isAdmin&&path.includes('/admin/')?'OWNER':'CLIENT';await write(db.from('messages').upsert({id:messageId,user_sub:sub,sender,body:b.body.trim(),created_at:now()},{onConflict:'id',ignoreDuplicates:true}));await notifyChat(sub,messageId,sender).catch(()=>{});return ok({ok:true},201);}
- if(path==='/api/push'){if(method==='GET')return ok({publicKey:process.env['VAPID_PUBLIC_KEY']||''});if(method==='DELETE'){await write(db.from('push_subscriptions').delete().eq('endpoint',b.endpoint).eq('user_sub',user.id));return ok({ok:true});}if(typeof b.endpoint!=='string'||!b.endpoint.startsWith('https://')||!b.keys?.p256dh||!b.keys?.auth)return fail('Dispositivo inválido.');const endpoint=new URL(b.endpoint);if(!['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com','wns.windows.com'].some(domain=>endpoint.hostname===domain||endpoint.hostname.endsWith('.'+domain)))return fail('Serviço de notificações não reconhecido.');await write(db.from('push_subscriptions').upsert({endpoint:b.endpoint,user_sub:user.id,p256dh:b.keys.p256dh,auth:b.keys.auth,created_at:now()}));return ok({ok:true});}
+ if(path==='/api/push/status'){
+  if(method!=='POST')return fail('Método não permitido.',405);
+  if(typeof b.endpoint!=='string'||!b.endpoint||b.endpoint.length>4096)return fail('Dispositivo inválido.');
+  const publicKey=pushPublicKey();if(!publicKey)return ok({configured:false,registered:false});
+  const device=await row(db.from('push_subscriptions').select('endpoint').eq('endpoint',b.endpoint).eq('user_sub',user.id));
+  return ok({configured:true,registered:Boolean(device),publicKey});
+ }
+ if(path==='/api/push'){
+  if(method==='GET')return ok({publicKey:pushPublicKey()});
+  if(method==='DELETE'){await write(db.from('push_subscriptions').delete().eq('endpoint',b.endpoint).eq('user_sub',user.id));return ok({ok:true});}
+  if(method!=='POST')return fail('Método não permitido.',405);
+  if(!pushPublicKey())return fail('O envio de push ainda não está configurado no servidor.',503);
+  if(typeof b.endpoint!=='string'||!b.endpoint.startsWith('https://')||!b.keys?.p256dh||!b.keys?.auth)return fail('Dispositivo inválido.');
+  const endpoint=new URL(b.endpoint);if(!['fcm.googleapis.com','updates.push.services.mozilla.com','web.push.apple.com','wns.windows.com'].some(domain=>endpoint.hostname===domain||endpoint.hostname.endsWith('.'+domain)))return fail('Serviço de notificações não reconhecido.');
+  await write(db.from('push_subscriptions').upsert({endpoint:b.endpoint,user_sub:user.id,p256dh:b.keys.p256dh,auth:b.keys.auth,created_at:now()}));
+  if(!(await row(db.from('push_subscriptions').select('endpoint').eq('endpoint',b.endpoint).eq('user_sub',user.id))))return fail('Não foi possível confirmar o registro deste aparelho.',409);
+  return ok({ok:true});
+ }
  if(path==='/api/privacy-consent'){if(!['push_opt_in','push_opt_out'].includes(b.action))return fail('Consentimento inválido.');const admin=await privileged();await write(admin.from('settings').upsert({key:'privacy_consent:'+user.id,value:JSON.stringify({action:b.action,privacyVersion:b.privacyVersion,at:now()})}));return ok({ok:true});}
  if(!isAdmin)return fail('Recurso não encontrado.',404);
  if(path==='/api/admin/plan'){if(method==='GET'){const settings=await config(db);return ok({plan:planFrom(settings),canManagePlan:canManagePlan(user,isAdmin)});}if(!canManagePlan(user,isAdmin))return fail('Somente o administrador da plataforma pode alterar o plano. Solicite um upgrade.',403);if(method!=='PUT')return fail('Método não permitido.',405);if(!isPlan(b.plan))return fail('Plano inválido.');return saveConfig(db,'plan',b.plan);}
@@ -149,7 +166,6 @@ async function privateBody(request,context){const db=context.supabase,user=await
  if(path==='/api/admin/notifications'){
   const canConfigure=canManagePlan(user,isAdmin);
   if(method==='GET'){
-   await deliverOwnerNotifications();
    const fields=canConfigure?'*':'id,title,body,link,read_at,created_at,email_status';
    const items=await rows(db.from('owner_notifications').select(fields).order('created_at',{ascending:false}).limit(200));
    const feed={items,unread:items.filter(i=>!i.read_at).length,total:items.length,readCount:items.filter(i=>i.read_at).length,hasMore:false};
@@ -157,7 +173,22 @@ async function privateBody(request,context){const db=context.supabase,user=await
    const settings=await config(db);
    return ok({...feed,pendingEmails:items.filter(i=>i.email_status==='PENDING').length,settings:settings.owner_notifications||{from:'',to:''},apiKeyConfigured:Boolean(process.env['RESEND_API_KEY']),webhookConfigured:Boolean(process.env['RESEND_WEBHOOK_SECRET'])});
   }
-  if(method==='PUT'){if(!canConfigure)return fail('Somente a administração da plataforma pode configurar o envio de e-mails.',403);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.to||'')||typeof b.from!=='string'||b.from.length>254||!b.from.includes('@'))return fail('Confira remetente e destinatário.');return saveConfig(db,'owner_notifications',b);}if(method==='PATCH'){let q=db.from('owner_notifications').update({read_at:now()});if(!b.all)q=q.eq('id',b.id);await write(q);return ok({ok:true});}if(method==='DELETE'){let q=db.from('owner_notifications').delete();if(b.read)q=q.not('read_at','is',null);else if(Array.isArray(b.ids)&&b.ids.length<=100)q=q.in('id',b.ids);else return fail('Selecione as notificações.');await write(q);return ok({ok:true,deleted:0});}}
+  if(method==='PUT'){if(!canConfigure)return fail('Somente a administração da plataforma pode configurar o envio de e-mails.',403);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.to||'')||typeof b.from!=='string'||b.from.length>254||!b.from.includes('@'))return fail('Confira remetente e destinatário.');return saveConfig(db,'owner_notifications',b);}if(method==='PATCH'){
+   const markAll=b.all===true;
+   if(!markAll&&(typeof b.id!=='string'||!b.id.trim()||b.id.length>300))return fail('Selecione um aviso válido.');
+   // Shared salon inbox: only the verified salon admin can reach this branch.
+   const inbox=await privileged(),readAt=now();
+   let update=inbox.from('owner_notifications').update({read_at:readAt},{count:'exact'}).is('read_at',null);
+   if(!markAll)update=update.eq('id',b.id);
+   const {error,count}=await update;if(error)throw error;
+   if(!markAll&&!count){
+    const existing=await row(inbox.from('owner_notifications').select('id,read_at').eq('id',b.id));
+    if(!existing)return fail('Aviso não encontrado.',404);
+    if(!existing.read_at)return fail('Não foi possível salvar a leitura.',409);
+    return ok({ok:true,readAt:existing.read_at,updated:0});
+   }
+   return ok({ok:true,readAt,updated:count||0});
+  }if(method==='DELETE'){let q=db.from('owner_notifications').delete();if(b.read)q=q.not('read_at','is',null);else if(Array.isArray(b.ids)&&b.ids.length<=100)q=q.in('id',b.ids);else return fail('Selecione as notificações.');await write(q);return ok({ok:true,deleted:0});}}
  return fail('Este recurso ainda aguarda a adaptação do projeto original.',501);
 }
 export async function privateDispatch(request,context){try{return await privateBody(request,context);}catch(error){console.error('Salon action failed',error?.code||'request');return fail(error instanceof Error&&!error.code?error.message:'Não foi possível concluir. Confira os dados e tente novamente.',409);}}
