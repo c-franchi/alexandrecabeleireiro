@@ -37,7 +37,7 @@ it('clears the duplicate draft while saving and enables actions only after actua
  expect(screen.queryByRole('button',{name:'Reagendar'})).not.toBeInTheDocument();
  await act(async()=>finish(reply({ok:true,message:{...message,id:generatedId}})));
  expect(screen.getByText('Mensagem enviada.')).toBeVisible();
- expect(screen.getByRole('button',{name:'Reagendar'})).toBeVisible();
+ expect(screen.getByRole('button',{name:'Cancelar agendamento'})).toBeVisible();
 });
 it('restores a failed draft and reuses its id on retry without showing sent',async()=>{
  mocks.api.mockImplementation(async (_path:string,opts?:{method?:string})=>opts?.method==='POST'?reply({error:'Envio não aceito'},409):reply([]));
@@ -72,18 +72,26 @@ it('does not cancel or pick an appointment automatically when more than one matc
  expect(JSON.parse(options.body)).toMatchObject({id:'b2',action:'cancel',expected_time:'16:00'});
  expect(updated).toHaveBeenCalledWith(cancelled.booking);
 });
-it('loads new times and requires a separate reschedule confirmation inside the chat',async()=>{
- mocks.api.mockImplementation(async (path:string,opts?:{method?:string})=>path.includes('/availability?')?reply({times:['09:30']}):opts?.method==='PATCH'?reply(moved):reply([message]));
- render(<ClientChat bookings={[booking]}/>);
- fireEvent.click(await screen.findByRole('button',{name:'Reagendar'}));
- fireEvent.change(screen.getByLabelText('Nova data'),{target:{value:'2099-12-10'}});
+it('keeps the reschedule draft private and sends only the selected proposal for approval',async()=>{
+ const pending={...moved,booking,pending:true,message:{...moved.message,body:'Pedido enviado. Aguardando aprovação.'}};
+ mocks.api.mockImplementation(async (path:string,opts?:{method?:string})=>path.includes('/availability?')?reply({times:['09:30']}):opts?.method==='PATCH'?reply(pending):reply([]));
+ const updated=vi.fn();
+ render(<ClientChat bookings={[booking]} updated={updated}/>);
+ fireEvent.change(screen.getByRole('textbox',{name:'Sua mensagem'}),{target:{value:'Quero reagendar'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ expect(mocks.api.mock.calls.some(([,o])=>o?.method==='POST')).toBe(false);
+ fireEvent.change(await screen.findByLabelText('Nova data'),{target:{value:'2099-12-10'}});
  await screen.findByRole('option',{name:'09:30'});
  fireEvent.change(screen.getByLabelText('Horários disponíveis'),{target:{value:'09:30'}});
- fireEvent.click(screen.getByRole('button',{name:'Confirmar remarcação'}));
- const dialog=await screen.findByRole('alertdialog',{name:'Confirmar novo horário?'});
+ fireEvent.click(screen.getByRole('button',{name:'Revisar pedido'}));
+ const dialog=await screen.findByRole('alertdialog',{name:'Enviar pedido ao profissional?'});
  expect(mocks.api.mock.calls.filter(([,options])=>options?.method==='PATCH')).toHaveLength(0);
- fireEvent.click(within(dialog).getByRole('button',{name:'Confirmar remarcação'}));
- expect(await screen.findByText(moved.message.body)).toBeVisible();
+ fireEvent.click(within(dialog).getByRole('button',{name:'Enviar pedido'}));
+ expect(await screen.findByText(pending.message.body)).toBeVisible();
+ expect(updated).not.toHaveBeenCalled();
+ const [path,options]=mocks.api.mock.calls.find(([,options])=>options?.method==='PATCH')!;
+ expect(path).toBe('/api/chat/bookings');
+ expect(JSON.parse(options.body)).toMatchObject({action:'reschedule',date:'2099-12-10',time:'09:30'});
 });
 function dbFor(role=false,bookings:Record<string,unknown>[]=[]){
  const saved={...message,body:'Olá'};

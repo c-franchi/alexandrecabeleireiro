@@ -102,7 +102,7 @@ export function useChat({ path, sub = '', sender }) {
         ++requestVersion.current;
         lastMessage.current = message.id;
         scrollOnUpdate.current = true;
-        setMessages(current => current.some(item => item.id === message.id) ? current : [...current, message]);
+        setMessages(current => current.some(item => item.id === message.id) ? current.map(item => item.id === message.id ? message : item) : [...current, message]);
     }
     return { messages, body, edit, status, busy, send, endRef, appendReceipt };
 }

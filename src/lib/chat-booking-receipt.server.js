@@ -59,5 +59,31 @@ export async function readReceipt(database, sub, key) {
     return receipt?.sender === 'SYSTEM' ? receipt : null;
 }
 export async function labelBookingReceipts(items, sub) {
-    return Promise.all(items.map(item => labelReceipt(item, sub)));
+    return Promise.all(items.map(item => plainChatMessage(item, sub)));
+}
+
+const requestPattern = /^\[salon-reschedule-v1:([0-9a-f]{64})\]\n([\s\S]+)$/;
+export async function rescheduleRequestId(booking) {
+    return scopedReceiptKey('reschedule-request-v1', booking, { action:'reschedule-request', expected_date:booking.date, expected_time:hour(booking.time) });
+}
+export async function encodeRescheduleRequest(id, sub, request) {
+    const serialized=JSON.stringify(request);
+    const tag=byteString(await crypto.subtle.sign('HMAC',await signingKey(),payload(id,sub,`reschedule:${serialized}`)));
+    return `[salon-reschedule-v1:${tag}]\n${serialized}`;
+}
+export async function decodeRescheduleRequest(item, sub) {
+    const match=item?.sender==='OWNER' && requestPattern.exec(item.body);
+    if(!match) return null;
+    try {
+        const signature=Uint8Array.from(match[1].match(/../g), byte=>parseInt(byte,16));
+        return await crypto.subtle.verify('HMAC',await signingKey(),signature,payload(item.id,sub,`reschedule:${match[2]}`)) ? JSON.parse(match[2]) : null;
+    } catch { return null; }
+}
+export async function plainChatMessage(item, sub) {
+    const request=await decodeRescheduleRequest(item,sub);
+    if(request) {
+        const status={PENDING:'Aguardando aprovação do profissional.',PROCESSING:'Aprovação em andamento.',CANCELLING:'Cancelamento em andamento.',APPROVED:'Reagendamento aprovado.',DECLINED:'Pedido recusado. O horário original foi mantido.',STALE:'Pedido encerrado porque o horário original mudou.'}[request.status];
+        return {...item,sender:'SYSTEM',body:`Pedido de reagendamento: ${request.service}, de ${dateLabel(request.originalDate)} às ${request.originalTime} para ${dateLabel(request.date)} às ${request.time}. ${status||''}`,reschedule:{status:request.status,date:request.date,time:request.time,revision:request.revision}};
+    }
+    return labelReceipt(item,sub);
 }

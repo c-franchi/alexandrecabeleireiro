@@ -724,3 +724,6 @@ main.pro-page~.floating-whatsapp{display:none}.pro-brand{font-family:var(--font-
 .chat-booking-request .booking-actions button { min-height:44px; }
 .chat-bubble.chat-system { align-self:center; max-width:100%; text-align:center; border-style:dashed; }
 .chat-bubble.chat-system strong { display:block; margin-bottom:.25rem; }
+.chat-decision-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:.55rem; margin-top:.55rem; }
+.chat-decision-actions button { min-height:44px; }
+.chat-decision-actions p { width:100%; }
